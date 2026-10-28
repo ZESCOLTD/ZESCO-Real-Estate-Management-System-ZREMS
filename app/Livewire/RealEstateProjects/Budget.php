@@ -3,6 +3,7 @@
 namespace App\Livewire\RealEstateProjects;
 
 use App\Models\RealEstateProject;
+use App\Models\Unit;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -64,7 +65,7 @@ class Budget extends Component
         $this->authorize('real_estate_projects.view');
         $this->project = $project;
 
-        $saved = $project->budgetEstimate?->form_data ?? [];
+        $saved = $project->budgetEstimate()->first()?->form_data ?? [];
         $this->form = array_replace($this->defaults(), is_array($saved) ? $saved : []);
         $this->form['cost_categories'] = array_replace(
             $this->emptyCostCategories(),
@@ -121,7 +122,14 @@ class Budget extends Component
         $rules['form.itemized_costs.*'] = ['required', 'array'];
         $rules['form.itemized_costs.*.description'] = ['nullable', 'string', 'max:5000'];
         $rules['form.itemized_costs.*.quantity'] = ['nullable', 'numeric', 'min:0', 'max:1000000'];
-        $rules['form.itemized_costs.*.unit'] = ['nullable', 'string', 'max:50'];
+        $activeUnitNames = Unit::query()->where('is_active', true)->pluck('name')->all();
+        $savedForm = $this->project->budgetEstimate()->first()?->form_data ?? [];
+        $savedUnitNames = collect($savedForm['itemized_costs'] ?? [])
+            ->pluck('unit')->filter(fn ($unit) => filled($unit))->all();
+        $allowedUnitNames = array_values(array_unique([...$activeUnitNames, ...$savedUnitNames]));
+        $rules['form.itemized_costs.*.unit'] = [
+            'nullable', 'string', 'max:50', Rule::in($allowedUnitNames),
+        ];
         $rules['form.itemized_costs.*.rate'] = ['nullable', 'numeric', 'min:0', 'max:99999999.99'];
         $rules['form.cost_categories'] = ['required', 'array'];
         foreach (self::COST_CATEGORIES as $key => $label) {
@@ -227,6 +235,7 @@ class Budget extends Component
 
     public function render()
     {
+        $units = Unit::query()->where('is_active', true)->orderBy('name')->pluck('name');
         $itemAmounts = [];
         $itemizedSubtotal = 0.0;
         $hasItemAmount = false;
@@ -257,6 +266,7 @@ class Budget extends Component
         $hasTotal = $hasSummaryAmount || filled($this->form['contingency'] ?? null) || filled($this->form['taxes'] ?? null);
 
         return view('livewire.real-estate-projects.budget', compact(
+            'units',
             'itemAmounts', 'itemizedSubtotal', 'hasItemAmount',
             'summarySubtotal', 'hasSummaryAmount', 'total', 'hasTotal'
         ));

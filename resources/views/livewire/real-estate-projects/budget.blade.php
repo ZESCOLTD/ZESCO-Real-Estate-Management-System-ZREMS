@@ -113,6 +113,12 @@
                 <div class="card-header"><h5 class="mb-0">C. Itemised Project Cost Estimate</h5></div>
                 <div class="card-body">
                     <p class="text-muted">Summarise major work components here. Enter quantity and rate together to calculate each amount. A detailed BOQ can be recorded in the checklist below.</p>
+                    @can('configuration_units.view')
+                        <p class="small"><a href="{{ route('configurations.units.index') }}">Manage units of measure</a></p>
+                    @endcan
+                    @if($units->isEmpty())
+                        <div class="alert alert-warning">No active units are configured yet. Ask a unit configuration manager to add them.</div>
+                    @endif
                     <div class="table-responsive">
                         <table class="table table-bordered">
                             <thead><tr><th style="min-width: 55px;">No.</th><th style="min-width: 260px;">Work Component / Description</th><th style="min-width: 100px;">Qty</th><th style="min-width: 100px;">Unit</th><th style="min-width: 145px;">Rate ({{ $moneyUnit }})</th><th style="min-width: 145px;">Amount ({{ $moneyUnit }})</th><th></th></tr></thead>
@@ -122,7 +128,18 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td><textarea class="form-control" rows="2" aria-label="Item {{ $index + 1 }} description" wire:model="form.itemized_costs.{{ $index }}.description"></textarea>@error("form.itemized_costs.{$index}.description") <small class="text-danger">{{ $message }}</small> @enderror</td>
                                         <td><input type="number" min="0" step="any" class="form-control" aria-label="Item {{ $index + 1 }} quantity" wire:model.live.debounce.500ms="form.itemized_costs.{{ $index }}.quantity">@error("form.itemized_costs.{$index}.quantity") <small class="text-danger">{{ $message }}</small> @enderror</td>
-                                        <td><input type="text" class="form-control" aria-label="Item {{ $index + 1 }} unit" wire:model="form.itemized_costs.{{ $index }}.unit">@error("form.itemized_costs.{$index}.unit") <small class="text-danger">{{ $message }}</small> @enderror</td>
+                                        <td>
+                                            <select class="form-control" aria-label="Item {{ $index + 1 }} unit" wire:model="form.itemized_costs.{{ $index }}.unit">
+                                                <option value="">Select unit</option>
+                                                @if(filled($item['unit'] ?? null) && ! $units->contains($item['unit']))
+                                                    <option value="{{ $item['unit'] }}">{{ $item['unit'] }} (previously used)</option>
+                                                @endif
+                                                @foreach($units as $unitName)
+                                                    <option value="{{ $unitName }}">{{ $unitName }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error("form.itemized_costs.{$index}.unit") <small class="text-danger">{{ $message }}</small> @enderror
+                                        </td>
                                         <td><input type="number" min="0" step="0.01" class="form-control" aria-label="Item {{ $index + 1 }} rate" wire:model.live.debounce.500ms="form.itemized_costs.{{ $index }}.rate">@error("form.itemized_costs.{$index}.rate") <small class="text-danger">{{ $message }}</small> @enderror</td>
                                         <td class="text-right">{{ $itemAmounts[$index] === null ? '—' : number_format($itemAmounts[$index], 2) }}</td>
                                         <td>@can('real_estate_projects.update')<button type="button" class="btn btn-outline-danger btn-sm" aria-label="Remove cost item {{ $index + 1 }}" wire:click="removeCostItem({{ $index }})">Remove</button>@endcan</td>

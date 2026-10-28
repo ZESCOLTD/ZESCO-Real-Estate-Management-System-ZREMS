@@ -155,7 +155,7 @@
                     </li>
                 @endauth
 
-                @canany(['configuration.view', 'configuration.manage', 'configuration_workflow_definitions.view'])
+                @canany(['configuration.view', 'configuration.manage', 'configuration_units.view', 'configuration_workflow_definitions.view'])
                     <li class="nav-item {{ request()->routeIs('configurations.*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ request()->routeIs('configurations.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cogs"></i>
@@ -179,6 +179,13 @@
                                     class="nav-link {{ request()->routeIs('configurations.lease_statuses.*') ? 'active' : '' }}">
                                         <i class="far fa-dot-circle nav-icon"></i>
                                         <p>Lease Statuses</p>
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('configuration_units.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('configurations.units.index') }}" class="nav-link {{ request()->routeIs('configurations.units.*') ? 'active' : '' }}">
+                                        <i class="far fa-dot-circle nav-icon"></i><p>Units of Measure</p>
                                     </a>
                                 </li>
                             @endcan

@@ -303,6 +303,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 )
     ->middleware('can:configuration.manage')
     ->name('configurations.lease_statuses.index');
+
+    Route::get('/configurations/units', App\Livewire\Configurations\Units\Index::class)
+        ->middleware('can:configuration_units.view')
+        ->name('configurations.units.index');
     
     Route::get(
         '/lease-agreements/import',
