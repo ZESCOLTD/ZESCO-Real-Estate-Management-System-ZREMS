@@ -6,7 +6,7 @@
         <x-auth-session-status class="text-center" :status="session('status')" />
 
 
-        <form id="registrationForm" method="POST" action="{{ route('register') }}" class="flex flex-col gap-6">
+        <form id="registrationForm" method="POST" action="{{ route('register', [], false) }}" class="flex flex-col gap-6">
             @csrf
             <!-- Man Number -->
             <flux:input
@@ -100,9 +100,14 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            let isVerified = false;
+        (() => {
             const form = document.getElementById('registrationForm');
+            if (! form || form.dataset.verificationInitialized) {
+                return;
+            }
+            form.dataset.verificationInitialized = 'true';
+
+            let isVerified = false;
             const mainBtn = document.getElementById('mainBtn');
             const btnText = document.getElementById('btnText');
             const btnLoader = document.getElementById('btnLoader');
@@ -222,7 +227,7 @@
 
             document.getElementById('password').addEventListener('input', updatePasswordFeedback);
             document.getElementById('confirm_password').addEventListener('input', updatePasswordFeedback);
-        });
+        })();
 
     </script>
 </x-layouts::auth>
