@@ -13,7 +13,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-5">
+        <form method="POST" action="{{ route('login', [], false) }}" class="flex flex-col gap-5">
             @csrf
 
             <!-- Man Number -->
