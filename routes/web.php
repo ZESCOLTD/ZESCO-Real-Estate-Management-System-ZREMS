@@ -364,7 +364,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 fputcsv($file, [
                     $error->row_number,
                     $error->error_message,
-                    $error->row_data,
+                    is_array($error->row_data) ? json_encode($error->row_data) : $error->row_data,
                 ]);
             }
 
