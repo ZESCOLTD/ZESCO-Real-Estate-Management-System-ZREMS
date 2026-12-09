@@ -21,6 +21,11 @@ trait HasRegisterContext
         return $this->registerType === AssetRegister::EXTERNAL_TENANT ? 'External Tenants' : 'ZESCO Employees';
     }
 
+    public function registerTitle(): string
+    {
+        return $this->registerType === AssetRegister::EXTERNAL_TENANT ? 'External Tenants Register' : 'ZESCO Employees Asset Register';
+    }
+
     public function registerRoute(string $action): string
     {
         return ($this->registerType === AssetRegister::EXTERNAL_TENANT ? 'external-tenant-asset-register.' : 'asset-register.') . $action;

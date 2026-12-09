@@ -1,11 +1,11 @@
 <div>
-    <x-slot name="title">Import {{ $this->registerLabel() }} Asset Register</x-slot>
-    <x-slot name="pageHeader">Import {{ $this->registerLabel() }} Asset Register</x-slot>
+    <x-slot name="title">Import {{ $this->registerTitle() }}</x-slot>
+    <x-slot name="pageHeader">Import {{ $this->registerTitle() }}</x-slot>
 
     <div class="container-fluid px-0">
         <div class="mb-3">
-            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary btn-sm mb-2"><i class="fas fa-arrow-left mr-1"></i> {{ $this->registerLabel() }} Asset Register</a>
-            <h3 class="mb-1">Import {{ $this->registerLabel() }} Asset Register</h3>
+            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary btn-sm mb-2"><i class="fas fa-arrow-left mr-1"></i> {{ $this->registerTitle() }}</a>
+            <h3 class="mb-1">Import {{ $this->registerTitle() }}</h3>
             <p class="text-muted mb-0">Existing Asset Numbers in this register are updated; new Asset Numbers are added.</p>
         </div>
 
@@ -57,7 +57,7 @@
                         </div>
                     @endif
                     @if($this->job->status === 'completed')
-                        <div class="alert alert-success mt-3 mb-0">Import completed. Return to the {{ $this->registerLabel() }} Asset Register to review the imported records.</div>
+                        <div class="alert alert-success mt-3 mb-0">Import completed. Return to the {{ $this->registerTitle() }} to review the imported records.</div>
                     @elseif($this->job->status === 'failed')
                         <div class="alert alert-danger mt-3 mb-0">Import failed. Download the row errors or check the application log.</div>
                     @endif

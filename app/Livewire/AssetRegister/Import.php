@@ -62,6 +62,6 @@ class Import extends Component
     {
         $this->authorize('asset_register.create');
         return view('livewire.asset-register.import')
-            ->layout('layouts.master', ['title' => 'Import ' . $this->registerLabel() . ' Asset Register']);
+            ->layout('layouts.master', ['title' => 'Import ' . $this->registerTitle()]);
     }
 }

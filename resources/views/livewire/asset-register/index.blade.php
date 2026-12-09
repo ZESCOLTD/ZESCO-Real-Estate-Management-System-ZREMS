@@ -1,11 +1,11 @@
 <div>
-    <x-slot name="title">{{ $this->registerLabel() }} Asset Register</x-slot>
-    <x-slot name="pageHeader">{{ $this->registerLabel() }} Asset Register</x-slot>
+    <x-slot name="title">{{ $this->registerTitle() }}</x-slot>
+    <x-slot name="pageHeader">{{ $this->registerTitle() }}</x-slot>
 
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
-                <h5 class="mb-0 font-weight-bold">{{ $this->registerLabel() }} Asset Register</h5>
+                <h5 class="mb-0 font-weight-bold">{{ $this->registerTitle() }}</h5>
                 <small class="text-muted">Browse and manage asset records</small>
             </div>
             @can('asset_register.create')

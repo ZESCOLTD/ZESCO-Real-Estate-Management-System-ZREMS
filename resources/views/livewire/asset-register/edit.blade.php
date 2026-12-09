@@ -1,6 +1,6 @@
 <div>
     <x-slot name="title">Asset {{ $asset->asset_number }}</x-slot>
-    <x-slot name="pageHeader">{{ $this->registerLabel() }} Asset Register Record</x-slot>
+    <x-slot name="pageHeader">{{ $this->registerTitle() }} Record</x-slot>
 
     <div class="container-fluid px-0">
         @if(session()->has('success'))
@@ -8,7 +8,7 @@
         @endif
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
             <div><h3 class="mb-1">Asset {{ $asset->asset_number }}</h3><p class="text-muted mb-0">View the imported asset values. Asset Number is the source-system key and cannot be changed here.</p></div>
-            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>{{ $this->registerLabel() }} Asset Register</a>
+            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>{{ $this->registerTitle() }}</a>
         </div>
 
         <form wire:submit="save">

@@ -29,21 +29,17 @@
                             <i class="nav-icon fas fa-list-alt"></i><p>ZESCO Employees Assets</p>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a href="{{ route('external-tenant-asset-register.index') }}" class="nav-link {{ request()->routeIs('external-tenant-asset-register.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-list-alt"></i><p>External Tenants Assets</p>
-                        </a>
-                    </li>
                 @endcan
 
-                @can('tenant_register.view')
-                    @php $tenantsOpen = request()->routeIs('tenant-register.*'); @endphp
+                @canany(['tenant_register.view', 'asset_register.view'])
+                    @php $tenantsOpen = request()->routeIs('tenant-register.*', 'external-tenant-asset-register.*'); @endphp
                     <li class="nav-item {{ $tenantsOpen ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ $tenantsOpen ? 'active' : '' }}">
                             <i class="nav-icon fas fa-users"></i>
                             <p>Tenant Management <i class="right fas fa-angle-left"></i></p>
                         </a>
                         <ul class="nav nav-treeview">
+                            @can('tenant_register.view')
                             <li class="nav-item">
                                 <a href="{{ route('tenant-register.dashboard') }}" class="nav-link {{ request()->routeIs('tenant-register.dashboard') ? 'active' : '' }}">
                                     <i class="far fa-dot-circle nav-icon"></i><p>Tenant Dashboard</p>
@@ -54,13 +50,20 @@
                                     <i class="far fa-dot-circle nav-icon"></i><p>Tenant Register</p>
                                 </a>
                             </li>
+                            @endcan
+                            @can('asset_register.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('external-tenant-asset-register.index') }}" class="nav-link {{ request()->routeIs('external-tenant-asset-register.*') ? 'active' : '' }}">
+                                        <i class="far fa-dot-circle nav-icon"></i><p>External Tenants Register</p>
+                                    </a>
+                                </li>
+                            @endcan
                             @can('tenant_register.view')
                                 <li class="nav-item">
                                     <a href="{{ route('tenant-register.onboarding') }}" class="nav-link {{ request()->routeIs('tenant-register.onboarding*') ? 'active' : '' }}">
                                         <i class="far fa-dot-circle nav-icon"></i><p>Tenant Onboarding</p>
                                     </a>
                                 </li>
-                            @endcan
                             @can('tenant_register.verify')
                                 <li class="nav-item">
                                     <a href="{{ route('tenant-register.verification') }}" class="nav-link {{ request()->routeIs('tenant-register.verification') ? 'active' : '' }}">
@@ -82,9 +85,10 @@
                                     </a>
                                 </li>
                             @endcan
+                            @endcan
                         </ul>
                     </li>
-                @endcan
+                @endcanany
 
                 @can('real_estate_projects.view')
                     @php $projectsOpen = request()->routeIs('real-estate-projects.*'); @endphp

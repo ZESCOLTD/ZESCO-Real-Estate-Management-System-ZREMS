@@ -123,6 +123,6 @@ class Index extends Component
             'majorCategories' => AssetRegisterConfiguration::valuesFor('major_category', $this->registerType),
             'statuses' => AssetRegisterConfiguration::valuesFor('status', $this->registerType),
             'reportlines' => AssetRegisterConfiguration::valuesFor('reportline', $this->registerType),
-        ])->layout('layouts.master', ['title' => $this->registerLabel() . ' Asset Register']);
+        ])->layout('layouts.master', ['title' => $this->registerTitle()]);
     }
 }
