@@ -153,11 +153,11 @@ class DashboardIndex extends Component
         }
 
         if ($canAssets) {
-            $assetCount = AssetRegister::query()->count();
+            $assetCount = AssetRegister::query()->where('register_type', AssetRegister::EMPLOYEE)->count();
             $metrics[] = [
-                'label' => 'Registered assets',
+                'label' => 'ZESCO Employees assets',
                 'value' => $assetCount,
-                'note' => 'Internal asset register',
+                'note' => 'ZESCO Employees asset register',
                 'icon' => 'fas fa-boxes',
                 'tone' => 'slate',
                 'href' => route('asset-register.index'),

@@ -10,7 +10,11 @@ class AssetRegister extends Model
 {
     use SoftDeletes;
 
+    public const EMPLOYEE = 'employee';
+    public const EXTERNAL_TENANT = 'external_tenant';
+
     protected $fillable = [
+        'register_type',
         'book_type_code',
         'business_unit',
         'cost_centre',

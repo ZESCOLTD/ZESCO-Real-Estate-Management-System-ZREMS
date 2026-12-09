@@ -43,7 +43,7 @@ return new class extends Migration
             Schema::create('tenant_onboarding_documents', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('tenant_onboarding_application_id')
-                    ->constrained('tenant_onboarding_applications')
+                    ->constrained('tenant_onboarding_applications', indexName: 'tenant_onboarding_documents_application_fk')
                     ->cascadeOnDelete();
                 $table->string('document_type')->default('Supporting document');
                 $table->string('original_name');

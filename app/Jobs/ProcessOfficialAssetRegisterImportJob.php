@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Imports\OfficialAssetRegisterImport;
+use App\Models\AssetRegister;
 use App\Models\ImportError;
 use App\Models\ImportJob;
 use Illuminate\Bus\Queueable;
@@ -21,8 +22,12 @@ class ProcessOfficialAssetRegisterImportJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public function __construct(public int $importJobId)
+    // A property default also covers jobs serialized before register types existed.
+    public string $registerType = AssetRegister::EMPLOYEE;
+
+    public function __construct(public int $importJobId, string $registerType = AssetRegister::EMPLOYEE)
     {
+        $this->registerType = $registerType;
     }
 
     public function handle(): void
@@ -46,7 +51,7 @@ class ProcessOfficialAssetRegisterImportJob implements ShouldQueue
                 throw new RuntimeException('No readable data rows were found on the first worksheet. Check the workbook sheet and header row; if it is a legacy .xls, save a copy as .xlsx and retry.');
             }
 
-            Excel::import(new OfficialAssetRegisterImport($job), $fullPath);
+            Excel::import(new OfficialAssetRegisterImport($job, $this->registerType), $fullPath);
 
             $job->refresh();
             if ($job->processed_rows === 0) {

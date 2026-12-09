@@ -8,13 +8,17 @@ use Livewire\Component;
 
 class Edit extends Component
 {
+    use HasRegisterContext;
+
     public AssetRegister $asset;
     public array $form = [];
     public bool $canEdit = false;
 
-    public function mount(AssetRegister $asset): void
+    public function mount(AssetRegister $asset, string $registerType = AssetRegister::EMPLOYEE): void
     {
         $this->authorize('asset_register.view');
+        $this->setRegisterContext($registerType);
+        abort_unless($asset->register_type === $this->registerType, 404);
         $this->asset = $asset;
         $this->canEdit = auth()->user()->can('asset_register.update');
 
@@ -39,6 +43,7 @@ class Edit extends Component
     public function save(): void
     {
         $this->authorize('asset_register.update');
+        abort_unless($this->asset->register_type === $this->registerType, 404);
 
         $validated = $this->validate([
             'form.business_unit' => ['nullable', 'string', 'max:255'],
@@ -71,18 +76,19 @@ class Edit extends Component
     public function render()
     {
         $this->authorize('asset_register.view');
+        abort_unless($this->asset->register_type === $this->registerType, 404);
 
         return view('livewire.asset-register.edit', [
-            'businessUnits' => AssetRegisterConfiguration::valuesFor('business_unit'),
-            'costCentres' => AssetRegisterConfiguration::valuesFor('cost_centre'),
-            'areas' => AssetRegisterConfiguration::valuesFor('area'),
-            'locations' => AssetRegisterConfiguration::valuesFor('location'),
-            'subLocations' => AssetRegisterConfiguration::valuesFor('sub_location'),
-            'majorCategories' => AssetRegisterConfiguration::valuesFor('major_category'),
-            'subMajorCategories' => AssetRegisterConfiguration::valuesFor('sub_major_category'),
-            'minorCategories' => AssetRegisterConfiguration::valuesFor('minor_category'),
-            'statuses' => AssetRegisterConfiguration::valuesFor('status'),
-            'reportlines' => AssetRegisterConfiguration::valuesFor('reportline'),
+            'businessUnits' => AssetRegisterConfiguration::valuesFor('business_unit', $this->registerType),
+            'costCentres' => AssetRegisterConfiguration::valuesFor('cost_centre', $this->registerType),
+            'areas' => AssetRegisterConfiguration::valuesFor('area', $this->registerType),
+            'locations' => AssetRegisterConfiguration::valuesFor('location', $this->registerType),
+            'subLocations' => AssetRegisterConfiguration::valuesFor('sub_location', $this->registerType),
+            'majorCategories' => AssetRegisterConfiguration::valuesFor('major_category', $this->registerType),
+            'subMajorCategories' => AssetRegisterConfiguration::valuesFor('sub_major_category', $this->registerType),
+            'minorCategories' => AssetRegisterConfiguration::valuesFor('minor_category', $this->registerType),
+            'statuses' => AssetRegisterConfiguration::valuesFor('status', $this->registerType),
+            'reportlines' => AssetRegisterConfiguration::valuesFor('reportline', $this->registerType),
         ])->layout('layouts.master', ['title' => $this->asset->asset_number]);
     }
 }

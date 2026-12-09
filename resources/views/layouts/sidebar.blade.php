@@ -26,7 +26,12 @@
                     <li class="nav-header text-uppercase" style="color: {{ config('theme.color_accent') }}">ASSETS</li>
                     <li class="nav-item">
                         <a href="{{ route('asset-register.index') }}" class="nav-link {{ request()->routeIs('asset-register.*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-list-alt"></i><p>Asset Register</p>
+                            <i class="nav-icon fas fa-list-alt"></i><p>ZESCO Employees Assets</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('external-tenant-asset-register.index') }}" class="nav-link {{ request()->routeIs('external-tenant-asset-register.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-list-alt"></i><p>External Tenants Assets</p>
                         </a>
                     </li>
                 @endcan

@@ -258,6 +258,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereNumber('asset')
         ->middleware('can:asset_register.view')
         ->name('asset-register.edit');
+    Route::get('/external-tenant-asset-register', InternalAssetRegisterIndex::class)
+        ->defaults('registerType', \App\Models\AssetRegister::EXTERNAL_TENANT)
+        ->middleware('can:asset_register.view')
+        ->name('external-tenant-asset-register.index');
+    Route::get('/external-tenant-asset-register/import', InternalAssetRegisterImport::class)
+        ->defaults('registerType', \App\Models\AssetRegister::EXTERNAL_TENANT)
+        ->middleware('can:asset_register.create')
+        ->name('external-tenant-asset-register.import');
+    Route::get('/external-tenant-asset-register/{asset}/edit', InternalAssetRegisterEdit::class)
+        ->defaults('registerType', \App\Models\AssetRegister::EXTERNAL_TENANT)
+        ->whereNumber('asset')
+        ->middleware('can:asset_register.view')
+        ->name('external-tenant-asset-register.edit');
     Route::get('/tenant-register/dashboard', TenantRegisterDashboard::class)
         ->middleware('can:tenant_register.view')
         ->name('tenant-register.dashboard');

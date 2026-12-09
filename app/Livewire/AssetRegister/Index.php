@@ -4,12 +4,12 @@ namespace App\Livewire\AssetRegister;
 
 use App\Models\AssetRegister;
 use App\Models\AssetRegisterConfiguration;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use HasRegisterContext;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -23,6 +23,11 @@ class Index extends Component
     public string $majorCategory = '';
     public string $status = '';
     public string $reportline = '';
+
+    public function mount(string $registerType = AssetRegister::EMPLOYEE): void
+    {
+        $this->setRegisterContext($registerType);
+    }
 
     public function updatingSearch(): void
     {
@@ -74,6 +79,7 @@ class Index extends Component
         $this->authorize('asset_register.view');
 
         $assets = AssetRegister::query()
+            ->where('register_type', $this->registerType)
             ->when($this->search !== '', function ($query): void {
                 $query->where(function ($query): void {
                     $query->where('asset_number', 'like', '%' . $this->search . '%')
@@ -92,10 +98,11 @@ class Index extends Component
             ->paginate(10);
 
         $stats = [
-            'total' => AssetRegister::count(),
-            'locations' => AssetRegister::query()->whereNotNull('location')->distinct()->count('location'),
+            'total' => AssetRegister::query()->where('register_type', $this->registerType)->count(),
+            'locations' => AssetRegister::query()->where('register_type', $this->registerType)->whereNotNull('location')->distinct()->count('location'),
         ];
         $categoryCounts = AssetRegister::query()
+            ->where('register_type', $this->registerType)
             ->select('major_category')
             ->selectRaw('COUNT(*) as total')
             ->whereNotNull('major_category')
@@ -108,14 +115,14 @@ class Index extends Component
             'assets' => $assets,
             'stats' => $stats,
             'categoryCounts' => $categoryCounts,
-            'businessUnits' => AssetRegisterConfiguration::valuesFor('business_unit'),
-            'costCentres' => AssetRegisterConfiguration::valuesFor('cost_centre'),
-            'areas' => AssetRegisterConfiguration::valuesFor('area'),
-            'locations' => AssetRegisterConfiguration::valuesFor('location'),
-            'subLocations' => AssetRegisterConfiguration::valuesFor('sub_location'),
-            'majorCategories' => AssetRegisterConfiguration::valuesFor('major_category'),
-            'statuses' => AssetRegisterConfiguration::valuesFor('status'),
-            'reportlines' => AssetRegisterConfiguration::valuesFor('reportline'),
-        ])->layout('layouts.master', ['title' => 'Asset Register']);
+            'businessUnits' => AssetRegisterConfiguration::valuesFor('business_unit', $this->registerType),
+            'costCentres' => AssetRegisterConfiguration::valuesFor('cost_centre', $this->registerType),
+            'areas' => AssetRegisterConfiguration::valuesFor('area', $this->registerType),
+            'locations' => AssetRegisterConfiguration::valuesFor('location', $this->registerType),
+            'subLocations' => AssetRegisterConfiguration::valuesFor('sub_location', $this->registerType),
+            'majorCategories' => AssetRegisterConfiguration::valuesFor('major_category', $this->registerType),
+            'statuses' => AssetRegisterConfiguration::valuesFor('status', $this->registerType),
+            'reportlines' => AssetRegisterConfiguration::valuesFor('reportline', $this->registerType),
+        ])->layout('layouts.master', ['title' => $this->registerLabel() . ' Asset Register']);
     }
 }

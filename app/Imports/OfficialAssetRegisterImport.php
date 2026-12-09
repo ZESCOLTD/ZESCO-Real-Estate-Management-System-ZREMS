@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Models\AssetRegister;
 use App\Models\AssetRegisterConfiguration;
 use App\Models\ImportError;
 use App\Models\ImportJob;
@@ -29,7 +30,7 @@ class OfficialAssetRegisterImport implements ToCollection, WithHeadingRow, WithC
         'reportline',
     ];
 
-    public function __construct(public ImportJob $job)
+    public function __construct(public ImportJob $job, public string $registerType = AssetRegister::EMPLOYEE)
     {
     }
 
@@ -48,6 +49,7 @@ class OfficialAssetRegisterImport implements ToCollection, WithHeadingRow, WithC
                 }
 
                 $mapped = [
+                    'register_type' => $this->registerType,
                     'business_unit' => $this->textValue($this->firstValue($raw, ['bu', 'business_unit'])),
                     'cost_centre' => $this->textValue($this->firstValue($raw, ['cc', 'cost_centre', 'cost_center'])),
                     'asset_number' => $this->textValue($assetNumber),
@@ -94,7 +96,7 @@ class OfficialAssetRegisterImport implements ToCollection, WithHeadingRow, WithC
         if ($upserts !== []) {
             DB::table('asset_registers')->upsert(
                 array_values($upserts),
-                ['asset_number'],
+                ['register_type', 'asset_number'],
                 [
                     'business_unit',
                     'cost_centre',

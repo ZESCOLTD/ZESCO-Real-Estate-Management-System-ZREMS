@@ -3,21 +3,26 @@
 namespace App\Livewire\AssetRegister;
 
 use App\Jobs\ProcessOfficialAssetRegisterImportJob;
+use App\Models\AssetRegister;
 use App\Models\ImportError;
 use App\Models\ImportJob;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class Import extends Component
 {
+    use HasRegisterContext;
     use WithFileUploads;
 
     public $file;
+    #[Locked]
     public ?int $jobId = null;
 
-    public function mount(): void
+    public function mount(string $registerType = AssetRegister::EMPLOYEE): void
     {
         $this->authorize('asset_register.create');
+        $this->setRegisterContext($registerType);
     }
 
     public function processImport(): void
@@ -37,7 +42,7 @@ class Import extends Component
         ]);
 
         $this->jobId = $job->id;
-        ProcessOfficialAssetRegisterImportJob::dispatch($job->id);
+        ProcessOfficialAssetRegisterImportJob::dispatch($job->id, $this->registerType);
         $this->reset('file');
     }
 
@@ -55,7 +60,8 @@ class Import extends Component
 
     public function render()
     {
+        $this->authorize('asset_register.create');
         return view('livewire.asset-register.import')
-            ->layout('layouts.master', ['title' => 'Import Asset Register']);
+            ->layout('layouts.master', ['title' => 'Import ' . $this->registerLabel() . ' Asset Register']);
     }
 }

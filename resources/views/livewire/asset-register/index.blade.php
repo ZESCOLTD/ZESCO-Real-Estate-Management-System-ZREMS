@@ -1,15 +1,15 @@
 <div>
-    <x-slot name="title">Asset Register</x-slot>
-    <x-slot name="pageHeader">Asset Register</x-slot>
+    <x-slot name="title">{{ $this->registerLabel() }} Asset Register</x-slot>
+    <x-slot name="pageHeader">{{ $this->registerLabel() }} Asset Register</x-slot>
 
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
-                <h5 class="mb-0 font-weight-bold">Asset Register</h5>
-                <small class="text-muted">Browse and manage the official asset records</small>
+                <h5 class="mb-0 font-weight-bold">{{ $this->registerLabel() }} Asset Register</h5>
+                <small class="text-muted">Browse and manage asset records</small>
             </div>
             @can('asset_register.create')
-                <a href="{{ route('asset-register.import') }}" class="btn text-white bg-success mr-2"><i class="fas fa-file-excel mr-1"></i>Excel Import</a>
+                <a href="{{ route($this->registerRoute('import')) }}" class="btn text-white bg-success mr-2"><i class="fas fa-file-excel mr-1"></i>Excel Import</a>
             @endcan
         </div>
 
@@ -95,7 +95,7 @@
                             <tr>
                                 <td>{{ $asset->business_unit }}</td>
                                 <td>{{ $asset->cost_centre }}</td>
-                                <td><a href="{{ route('asset-register.edit', $asset) }}">{{ $asset->asset_number }}</a></td>
+                                <td><a href="{{ route($this->registerRoute('edit'), $asset) }}">{{ $asset->asset_number }}</a></td>
                                 <td>{{ $asset->description }}</td>
                                 <td>{{ $asset->area }}</td>
                                 <td>{{ $asset->location }}</td>

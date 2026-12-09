@@ -32,7 +32,7 @@ class AssetRegisterConfiguration extends Model
         'is_active' => 'boolean',
     ];
 
-    public static function valuesFor(string $fieldKey): Collection
+    public static function valuesFor(string $fieldKey, string $registerType = AssetRegister::EMPLOYEE): Collection
     {
         if (! array_key_exists($fieldKey, self::FIELDS)) {
             return collect();
@@ -48,6 +48,7 @@ class AssetRegisterConfiguration extends Model
             ->pluck('value');
 
         $existingAssetValues = AssetRegister::query()
+            ->where('register_type', $registerType)
             ->whereNotNull($fieldKey)
             ->distinct()
             ->orderBy($fieldKey)
