@@ -4,8 +4,12 @@ namespace App\Livewire\TenantRegister;
 
 use App\Models\TenantOnboardingApplication;
 use App\Models\TenantRegister as TenantRecord;
+use App\Services\PhrisEmployeeLookup;
 use App\Services\TenantHistoryRecorder;
 use App\Services\TenantOnboardingWorkflowService;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -18,6 +22,14 @@ class Onboarding extends Component
     public array $supportingDocuments = [];
     public string $supportingDocumentType = 'Supporting document';
     public string $supportingDocumentExpiry = '';
+    public string $employeeLookupMessage = '';
+    public string $employeeLookupStatus = '';
+
+    #[Locked]
+    public array $phrisFilledFields = [];
+
+    #[Locked]
+    public bool $employeeLookupComplete = false;
 
     public array $form = [
         'tenant_type' => '',
@@ -56,8 +68,94 @@ class Onboarding extends Component
     public function nextStep(): void
     {
         $this->authorizeCurrentForm();
+        if (! $this->canEditApplicantDetails()) {
+            $this->addError('form.tenant_type', $this->form['tenant_type'] === 'zesco_employee'
+                ? 'Look up the employee before continuing.'
+                : 'Select an applicant type before continuing.');
+
+            return;
+        }
         $this->validate($this->rulesForStep($this->currentStep));
         $this->currentStep = min(5, $this->currentStep + 1);
+    }
+
+    public function updatedForm(mixed $value, string $key): void
+    {
+        if (in_array($key, ['man_no', 'tenant_type'], true)) {
+            foreach ($this->phrisFilledFields as $field => $filledValue) {
+                if (($this->form[$field] ?? null) === $filledValue) {
+                    $this->form[$field] = '';
+                }
+            }
+            $this->phrisFilledFields = [];
+            $this->employeeLookupComplete = false;
+            $this->employeeLookupMessage = '';
+            $this->employeeLookupStatus = '';
+        }
+    }
+
+    public function lookupEmployee(PhrisEmployeeLookup $lookup): void
+    {
+        $this->authorizeCurrentForm();
+        $this->resetErrorBag('form.man_no');
+        $this->resetErrorBag('form.tenant_type');
+        $this->employeeLookupComplete = false;
+        $this->employeeLookupMessage = '';
+        $this->employeeLookupStatus = '';
+
+        if ($this->form['tenant_type'] !== 'zesco_employee') {
+            $this->addError('form.tenant_type', 'Select ZESCO employee before looking up an employee.');
+
+            return;
+        }
+
+        $this->validate(['form.man_no' => ['required', 'string', 'max:80']]);
+        $manNumber = Str::upper(trim($this->form['man_no']));
+        if ($manNumber === '') {
+            $this->addError('form.man_no', 'Enter a Man Number to look up the employee.');
+
+            return;
+        }
+
+        try {
+            $employee = $lookup->find($manNumber);
+        } catch (\Throwable $exception) {
+            Log::warning('Tenant onboarding PHRIS lookup failed.', ['exception_type' => $exception::class]);
+            $this->employeeLookupStatus = 'warning';
+            $this->employeeLookupMessage = 'PHRIS is unavailable. Try again later before continuing.';
+
+            return;
+        }
+
+        if ($employee === null) {
+            $this->employeeLookupStatus = 'warning';
+            $this->employeeLookupMessage = 'No employee was found for this Man Number. Check the number and try again.';
+
+            return;
+        }
+
+        $this->form['man_no'] = $manNumber;
+        $previouslyFilledFields = $this->phrisFilledFields;
+        $this->phrisFilledFields = [];
+        foreach (['applicant_name', 'email', 'phone', 'employer'] as $field) {
+            $value = trim((string) ($employee[$field] ?? ''));
+            if (blank($this->form[$field]) && $value !== '') {
+                $this->form[$field] = $value;
+                $this->phrisFilledFields[$field] = $value;
+            } elseif (isset($previouslyFilledFields[$field]) && $this->form[$field] === $previouslyFilledFields[$field]) {
+                $this->phrisFilledFields[$field] = $previouslyFilledFields[$field];
+            }
+        }
+
+        $this->employeeLookupStatus = 'success';
+        $this->employeeLookupComplete = true;
+        $this->employeeLookupMessage = 'Employee found. Available details were filled in; please review them and complete any missing contact and housing details.';
+    }
+
+    public function canEditApplicantDetails(): bool
+    {
+        return in_array($this->form['tenant_type'], ['zesco_employee', 'organization', 'individual'], true)
+            && ($this->form['tenant_type'] !== 'zesco_employee' || $this->employeeLookupComplete);
     }
 
     public function previousStep(): void
@@ -85,6 +183,11 @@ class Onboarding extends Component
     public function submitForVerification(): void
     {
         $this->authorizeCurrentForm();
+        if (! $this->canEditApplicantDetails()) {
+            $this->addError('form.tenant_type', 'Select an applicant type and look up the employee if applicable before submitting.');
+
+            return;
+        }
         $this->validate($this->submissionRules());
         $application = $this->persist();
         app(TenantOnboardingWorkflowService::class)->submit($application);

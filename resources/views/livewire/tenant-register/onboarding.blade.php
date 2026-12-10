@@ -75,18 +75,24 @@
                         </div>
                         <div class="form-group col-md-8">
                             <label for="applicant-name">{{ $form['tenant_type'] === 'organization' ? 'Organization legal name' : 'Applicant full name' }} <span class="text-danger">*</span></label>
-                            <input id="applicant-name" type="text" class="form-control" wire:model="form.applicant_name" autocomplete="name">
+                            <input id="applicant-name" type="text" class="form-control" wire:model="form.applicant_name" autocomplete="name" @disabled(! $this->canEditApplicantDetails())>
                             @error('form.applicant_name')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         @if($form['tenant_type'] === 'zesco_employee')
                             <div class="form-group col-md-6">
                                 <label for="man-no">Man No. <span class="text-danger">*</span></label>
-                                <input id="man-no" type="text" class="form-control" wire:model="form.man_no">
+                                <div class="input-group" style="max-width: 220px;">
+                                    <input id="man-no" type="text" class="form-control" wire:model.change="form.man_no">
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn" style="background-color: {{ config('theme.color_accent') }}; color: {{ config('theme.color_primary_text_dark') }};" wire:click="lookupEmployee" wire:loading.attr="disabled" wire:target="lookupEmployee">Search</button>
+                                    </div>
+                                </div>
+                                <small class="help-text d-block">Look up the employee in PHRIS to unlock the remaining fields.</small>
                                 @error('form.man_no')<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="employer">Employer / business unit</label>
-                                <input id="employer" type="text" class="form-control" wire:model="form.employer">
+                                <input id="employer" type="text" class="form-control" wire:model="form.employer" @disabled(! $this->canEditApplicantDetails())>
                                 @error('form.employer')<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
                         @elseif($form['tenant_type'] === 'organization')
@@ -107,10 +113,13 @@
                                 @error('form.identity_reference')<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
                         @endif
+                        @if($employeeLookupMessage && $form['tenant_type'] === 'zesco_employee')
+                            <div class="col-12"><div class="alert alert-{{ $employeeLookupStatus === 'success' ? 'success' : 'warning' }} py-2" role="status">{{ $employeeLookupMessage }}</div></div>
+                        @endif
                     </div>
                 @elseif($currentStep === 2)
                     <h4 class="section-title">Contact and address</h4>
-                    <div class="row">
+                    <fieldset @disabled(! $this->canEditApplicantDetails())><div class="row">
                         <div class="form-group col-md-6">
                             <label for="contact-phone">Phone number <span class="text-danger">*</span></label>
                             <input id="contact-phone" type="tel" class="form-control" wire:model="form.phone" autocomplete="tel">
@@ -131,11 +140,11 @@
                             <textarea id="postal-address" class="form-control" rows="3" wire:model="form.postal_address"></textarea>
                             @error('form.postal_address')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
-                    </div>
+                    </div></fieldset>
                 @elseif($currentStep === 3)
                     <h4 class="section-title">Housing request</h4>
                     <p class="help-text mb-3">This records the requested location. It does not allocate a unit or create a lease.</p>
-                    <div class="row">
+                    <fieldset @disabled(! $this->canEditApplicantDetails())><div class="row">
                         <div class="form-group col-md-6">
                             <label for="station-location">Station / location <span class="text-danger">*</span></label>
                             <input id="station-location" list="tenant-stations" class="form-control" wire:model="form.station_location">
@@ -168,7 +177,7 @@
                             <input id="move-in-date" type="date" class="form-control" wire:model="form.requested_move_in_date">
                             @error('form.requested_move_in_date')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
-                    </div>
+                    </div></fieldset>
                 @elseif($currentStep === 4)
                     <h4 class="section-title">Supporting documents</h4>
                     <div class="alert alert-info py-2">Uploads are private. The required document checklist is provisional until ZESCO’s official requirements are confirmed.</div>
@@ -229,9 +238,9 @@
                         @endif
                         <button type="button" class="btn btn-outline-primary" wire:click="saveDraft" wire:loading.attr="disabled">Save Draft</button>
                         @if($currentStep < 5)
-                            <button type="button" class="btn btn-primary" wire:click="nextStep" wire:loading.attr="disabled">Continue <i class="fas fa-arrow-right ml-1"></i></button>
+                            <button type="button" class="btn btn-primary" wire:click="nextStep" wire:loading.attr="disabled" @disabled(! $this->canEditApplicantDetails())>Continue <i class="fas fa-arrow-right ml-1"></i></button>
                         @else
-                            <button type="button" class="btn btn-primary" wire:click="submitForVerification" wire:loading.attr="disabled"><i class="fas fa-paper-plane mr-1"></i>Submit for Verification</button>
+                            <button type="button" class="btn btn-primary" wire:click="submitForVerification" wire:loading.attr="disabled" @disabled(! $this->canEditApplicantDetails())><i class="fas fa-paper-plane mr-1"></i>Submit for Verification</button>
                         @endif
                     </div>
                 </div>

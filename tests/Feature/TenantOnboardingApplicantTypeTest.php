@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\TenantRegister\Onboarding;
 use App\Models\User;
+use App\Services\PhrisEmployeeLookup;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -24,8 +25,14 @@ class TenantOnboardingApplicantTypeTest extends TestCase
                 'prefix' => '',
             ],
             'database.default' => 'tenant_onboarding_test',
+            'database.connections.phris_connection' => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+                'prefix' => '',
+            ],
         ]);
         DB::purge('tenant_onboarding_test');
+        DB::purge('phris_connection');
 
         (require database_path('migrations/2026_03_22_081542_create_permission_tables.php'))->up();
 
@@ -34,6 +41,13 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             $table->string('station_location')->nullable();
             $table->string('category')->nullable();
             $table->softDeletes();
+        });
+        Schema::connection('phris_connection')->create('ipa_phris_view', function (Blueprint $table): void {
+            $table->string('con_per_no');
+            $table->string('name')->nullable();
+            $table->string('staff_email')->nullable();
+            $table->string('mobile_no')->nullable();
+            $table->string('bu_name')->nullable();
         });
 
         Gate::before(fn () => true);
@@ -58,5 +72,94 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             ->set('currentStep', 5)
             ->assertSee('NRC / Passport number')
             ->assertSee('1234567/12/1');
+    }
+
+    public function test_phris_lookup_populates_available_details_without_overwriting_manual_values(): void
+    {
+        DB::connection('phris_connection')->table('ipa_phris_view')->insert([
+            'con_per_no' => 'M123', 'name' => 'Jane Employee', 'staff_email' => 'jane@example.test',
+            'mobile_no' => '0970000000', 'bu_name' => 'Lusaka Business Unit',
+        ]);
+
+        Livewire::test(Onboarding::class)
+            ->set('form.tenant_type', 'zesco_employee')
+            ->set('form.man_no', ' m123 ')
+            ->set('form.email', 'manual@example.test')
+            ->set('form.station_location', 'Requested location')
+            ->call('lookupEmployee')
+            ->assertHasNoErrors()
+            ->assertSet('form.man_no', 'M123')
+            ->assertSet('form.applicant_name', 'Jane Employee')
+            ->assertSet('form.phone', '0970000000')
+            ->assertSet('form.employer', 'Lusaka Business Unit')
+            ->assertSet('form.email', 'manual@example.test')
+            ->assertSet('form.station_location', 'Requested location')
+            ->assertSee('Employee found')
+            ->call('lookupEmployee')
+            ->set('form.man_no', 'M456')
+            ->assertSet('form.applicant_name', '')
+            ->assertSet('form.phone', '')
+            ->assertSet('form.email', 'manual@example.test');
+    }
+
+    public function test_lookup_handles_empty_missing_and_unavailable_phris_without_destroying_form_data(): void
+    {
+        Livewire::test(Onboarding::class)
+            ->set('form.tenant_type', 'zesco_employee')
+            ->call('lookupEmployee')
+            ->assertHasErrors(['form.man_no' => 'required'])
+            ->set('form.man_no', 'UNKNOWN')
+            ->set('form.applicant_name', 'Manually entered')
+            ->call('lookupEmployee')
+            ->assertSee('No employee was found')
+            ->assertSet('form.applicant_name', 'Manually entered');
+
+        $this->mock(PhrisEmployeeLookup::class)->shouldReceive('find')->once()->andThrow(new \RuntimeException('Unavailable'));
+        Livewire::test(Onboarding::class)
+            ->set('form.tenant_type', 'zesco_employee')
+            ->set('form.man_no', 'M123')
+            ->set('form.applicant_name', 'Manually entered')
+            ->call('lookupEmployee')
+            ->assertSee('PHRIS is unavailable')
+            ->assertSet('form.applicant_name', 'Manually entered');
+    }
+
+    public function test_lookup_does_not_run_for_non_employee_applicants(): void
+    {
+        $this->mock(PhrisEmployeeLookup::class)->shouldNotReceive('find');
+        Livewire::test(Onboarding::class)
+            ->set('form.tenant_type', 'individual')
+            ->set('form.man_no', 'M123')
+            ->call('lookupEmployee')
+            ->assertHasErrors(['form.tenant_type']);
+    }
+
+    public function test_fields_are_disabled_until_type_selection_and_employee_lookup(): void
+    {
+        DB::connection('phris_connection')->table('ipa_phris_view')->insert([
+            'con_per_no' => 'M123', 'name' => 'Jane Employee', 'staff_email' => null,
+            'mobile_no' => null, 'bu_name' => null,
+        ]);
+
+        $disabledName = 'wire:model="form.applicant_name" autocomplete="name" disabled';
+        $disabledEmployer = 'wire:model="form.employer" disabled';
+
+        Livewire::test(Onboarding::class)
+            ->assertSeeHtml($disabledName)
+            ->call('nextStep')->assertHasErrors(['form.tenant_type'])
+            ->set('form.tenant_type', 'individual')
+            ->assertDontSeeHtml($disabledName)
+            ->set('form.tenant_type', 'zesco_employee')
+            ->assertSeeHtml($disabledName)
+            ->assertSeeHtml($disabledEmployer)
+            ->call('nextStep')->assertHasErrors(['form.tenant_type'])
+            ->set('form.man_no', 'M123')
+            ->call('lookupEmployee')
+            ->assertSet('employeeLookupComplete', true)
+            ->assertDontSeeHtml($disabledName)
+            ->assertDontSeeHtml($disabledEmployer)
+            ->set('form.man_no', 'M456')
+            ->assertSet('employeeLookupComplete', false)
+            ->assertSeeHtml($disabledName);
     }
 }
