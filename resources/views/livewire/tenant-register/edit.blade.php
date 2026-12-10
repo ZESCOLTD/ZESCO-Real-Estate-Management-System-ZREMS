@@ -4,7 +4,7 @@
 
     <div class="container-fluid">
         <div class="mb-3">
-            <a href="{{ route('tenant-register.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left mr-1"></i>Tenants Register</a>
+            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left mr-1"></i>{{ $this->registerTitle() }}</a>
             @if($canViewHistory)
                 <a href="{{ route('tenant-register.history', ['tenant_register_id' => $tenant->id]) }}" class="btn btn-outline-secondary btn-sm ml-1"><i class="fas fa-history mr-1"></i>History</a>
             @endif

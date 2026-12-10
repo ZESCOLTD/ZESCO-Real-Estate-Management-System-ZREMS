@@ -47,8 +47,11 @@ class TenantRegisterImport implements ToCollection, WithHeadingRow, WithChunkRea
         'sewer_charges', 'proposed_total_amount',
     ];
 
-    public function __construct(public ImportJob $job, private int $headerRow = 1)
+    public function __construct(public ImportJob $job, private int $headerRow = 1, private string $registerType = TenantRegister::EXISTING)
     {
+        if (! in_array($registerType, [TenantRegister::EXISTING, TenantRegister::EXTERNAL], true)) {
+            throw new \InvalidArgumentException('Invalid tenant register type.');
+        }
     }
 
     public function headingRow(): int
@@ -87,6 +90,7 @@ class TenantRegisterImport implements ToCollection, WithHeadingRow, WithChunkRea
                 }
 
                 $mapped['unit_key'] = $unitKey;
+                $mapped['register_type'] = $this->registerType;
                 $mapped['source_row'] = json_encode($raw, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 $mapped['last_import_job_id'] = $this->job->id;
                 $mapped['imported_at'] = now();
@@ -108,7 +112,7 @@ class TenantRegisterImport implements ToCollection, WithHeadingRow, WithChunkRea
         if ($upserts !== []) {
             DB::table('tenant_registers')->upsert(
                 array_values($upserts),
-                ['unit_key'],
+                ['register_type', 'unit_key'],
                 [
                     'serial_no', 'station_location', 'category', 'current_tenant', 'man_no', 'employer',
                     'location', 'physical_address', 'area_m2', 'bedrooms', 'open_closed_verandah_m2',

@@ -65,7 +65,7 @@
                     <div class="row">
                         <div class="form-group col-md-4">
                             <label for="onboarding-type">Applicant type <span class="text-danger">*</span></label>
-                            <select id="onboarding-type" class="form-control" wire:model="form.tenant_type">
+                            <select id="onboarding-type" class="form-control" wire:model.live="form.tenant_type">
                                 <option value="">Select applicant type</option>
                                 <option value="zesco_employee">ZESCO employee</option>
                                 <option value="organization">Organization</option>
@@ -100,7 +100,7 @@
                                 <input id="contact-person" type="text" class="form-control" wire:model="form.contact_person">
                                 @error('form.contact_person')<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
-                        @else
+                        @elseif($form['tenant_type'] === 'individual')
                             <div class="form-group col-md-6">
                                 <label for="identity-reference">NRC / Passport number</label>
                                 <input id="identity-reference" type="text" class="form-control" wire:model="form.identity_reference">
@@ -202,7 +202,7 @@
                     <div class="row">
                         @foreach([
                             'tenant_type' => 'Applicant type', 'applicant_name' => 'Tenant / organization name',
-                            'man_no' => 'Man No.', 'employer' => 'Employer', 'organization_registration_no' => 'Registration number',
+                            'man_no' => 'Man No.', 'identity_reference' => 'NRC / Passport number', 'employer' => 'Employer', 'organization_registration_no' => 'Registration number',
                             'contact_person' => 'Contact person', 'phone' => 'Phone', 'email' => 'Email',
                             'physical_address' => 'Physical address', 'postal_address' => 'Postal address',
                             'station_location' => 'Station / location', 'category' => 'Housing category',

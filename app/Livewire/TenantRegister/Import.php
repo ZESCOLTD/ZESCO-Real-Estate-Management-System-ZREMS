@@ -5,19 +5,24 @@ namespace App\Livewire\TenantRegister;
 use App\Jobs\ProcessTenantRegisterImportJob;
 use App\Models\ImportError;
 use App\Models\ImportJob;
+use App\Models\TenantRegister;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class Import extends Component
 {
+    use HasRegisterContext;
     use WithFileUploads;
 
     public $file;
+    #[Locked]
     public ?int $jobId = null;
 
-    public function mount(): void
+    public function mount(string $registerType = TenantRegister::EXISTING): void
     {
         $this->authorize('tenant_register.create');
+        $this->setRegisterContext($registerType);
     }
 
     public function processImport(): void
@@ -34,7 +39,7 @@ class Import extends Component
         ]);
 
         $this->jobId = $job->id;
-        ProcessTenantRegisterImportJob::dispatch($job->id);
+        ProcessTenantRegisterImportJob::dispatch($job->id, $this->registerType);
         $this->reset('file');
     }
 
@@ -52,7 +57,8 @@ class Import extends Component
 
     public function render()
     {
+        $this->authorize('tenant_register.create');
         return view('livewire.tenant-register.import')
-            ->layout('layouts.master', ['title' => 'Import ZESCO Tenants Register']);
+            ->layout('layouts.master', ['title' => 'Import ' . $this->registerTitle()]);
     }
 }

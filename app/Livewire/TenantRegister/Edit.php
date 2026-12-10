@@ -11,6 +11,7 @@ use Livewire\WithFileUploads;
 
 class Edit extends Component
 {
+    use HasRegisterContext;
     use WithFileUploads;
 
     public TenantRecord $tenant;
@@ -31,9 +32,11 @@ class Edit extends Component
         'water_charges', 'sewer_charges', 'proposed_total_amount',
     ];
 
-    public function mount(TenantRecord $tenant): void
+    public function mount(TenantRecord $tenant, string $registerType = TenantRecord::EXISTING): void
     {
         $this->authorize('tenant_register.view');
+        $this->setRegisterContext($registerType);
+        abort_unless($tenant->register_type === $this->registerType, 404);
         $this->tenant = $tenant;
         $this->canEdit = auth()->user()->can('tenant_register.update');
         $this->canManageDocuments = auth()->user()->can('tenant_register.documents.manage');
@@ -46,6 +49,7 @@ class Edit extends Component
     public function save(): void
     {
         $this->authorize('tenant_register.update');
+        abort_unless($this->tenant->register_type === $this->registerType, 404);
         $rules = [
             'form.serial_no' => ['nullable', 'string', 'max:255'],
             'form.station_location' => ['required', 'string', 'max:255'],
@@ -71,6 +75,17 @@ class Edit extends Component
             'form.proposed_total_amount' => ['nullable', 'numeric', 'min:0'],
         ];
         $data = $this->validate($rules)['form'];
+
+        foreach ([
+            'area_m2', 'bedrooms', 'open_closed_verandah_m2', 'garage_m2', 'servants_quarter_m2',
+            'current_rental_charge', 'market_rental_charge_gvd', 'proposed_rental_charge_50_percent',
+            'proposed_rentals_after_verification', 'proposed_percentage_increment', 'water_charges',
+            'sewer_charges', 'proposed_total_amount',
+        ] as $field) {
+            if ($data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
 
         if (blank($data['physical_address']) && blank($data['serial_no'])) {
             throw ValidationException::withMessages([
@@ -105,6 +120,7 @@ class Edit extends Component
     public function uploadDocument(): void
     {
         $this->authorize('tenant_register.documents.manage');
+        abort_unless($this->tenant->register_type === $this->registerType, 404);
         $validated = $this->validate([
             'documentFile' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
             'documentType' => ['required', 'string', 'max:255'],
@@ -145,6 +161,7 @@ class Edit extends Component
     public function render()
     {
         $this->authorize('tenant_register.view');
+        abort_unless($this->tenant->register_type === $this->registerType, 404);
 
         return view('livewire.tenant-register.edit')
             ->with([

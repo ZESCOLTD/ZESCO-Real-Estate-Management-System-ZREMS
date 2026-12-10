@@ -280,6 +280,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/tenant-register/import', TenantRegisterImport::class)
         ->middleware('can:tenant_register.create')
         ->name('tenant-register.import');
+    Route::get('/external-tenant-register', TenantRegisterIndex::class)
+        ->defaults('registerType', \App\Models\TenantRegister::EXTERNAL)
+        ->middleware('can:tenant_register.view')
+        ->name('external-tenant-register.index');
+    Route::get('/external-tenant-register/import', TenantRegisterImport::class)
+        ->defaults('registerType', \App\Models\TenantRegister::EXTERNAL)
+        ->middleware('can:tenant_register.create')
+        ->name('external-tenant-register.import');
+    Route::get('/external-tenant-register/{tenant}/edit', TenantRegisterEdit::class)
+        ->defaults('registerType', \App\Models\TenantRegister::EXTERNAL)
+        ->whereNumber('tenant')
+        ->middleware('can:tenant_register.view')
+        ->name('external-tenant-register.edit');
     Route::get('/tenant-register/onboarding', TenantRegisterApplications::class)
         ->middleware('can:tenant_register.view')
         ->name('tenant-register.onboarding');

@@ -10,8 +10,11 @@ class TenantRegister extends Model
 {
     use SoftDeletes;
 
+    public const EXISTING = 'existing';
+    public const EXTERNAL = 'external_tenant';
+
     protected $fillable = [
-        'unit_key', 'serial_no', 'station_location', 'category', 'current_tenant', 'man_no',
+        'register_type', 'unit_key', 'serial_no', 'station_location', 'category', 'current_tenant', 'man_no',
         'employer', 'location', 'physical_address', 'area_m2', 'bedrooms',
         'open_closed_verandah_m2', 'garage_m2', 'servants_quarter_m2', 'condition',
         'current_rental_charge', 'market_rental_charge_gvd', 'proposed_rental_charge_50_percent',

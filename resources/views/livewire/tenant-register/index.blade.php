@@ -1,17 +1,17 @@
 <div>
-    <x-slot name="title">ZESCO Tenants Register</x-slot>
-    <x-slot name="pageHeader">ZESCO Tenants Register</x-slot>
+    <x-slot name="title">{{ $this->registerTitle() }}</x-slot>
+    <x-slot name="pageHeader">{{ $this->registerTitle() }}</x-slot>
 
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
-                <h5 class="mb-0 font-weight-bold">ZESCO Tenants Register</h5>
+                <h5 class="mb-0 font-weight-bold">{{ $this->registerTitle() }}</h5>
                 <small class="text-muted">Tenant and housing records across stations</small>
             </div>
             @can('tenant_register.create')
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('tenant-register.onboarding') }}" class="btn btn-primary"><i class="fas fa-user-plus mr-1"></i>New Tenant Application</a>
-                    <a href="{{ route('tenant-register.import') }}" class="btn text-white bg-success"><i class="fas fa-file-excel mr-1"></i>Excel Import</a>
+                    <a href="{{ route($this->registerRoute('import')) }}" class="btn text-white bg-success"><i class="fas fa-file-excel mr-1"></i>Excel Import</a>
                 </div>
             @endcan
         </div>
@@ -41,7 +41,7 @@
 
         <section class="card elevation-2 mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <div><h6 class="mb-0 font-weight-bold">Tenant Applications Awaiting Verification</h6><small class="text-muted">Submitted applications; existing housing records remain unchanged.</small></div>
+                <div><h6 class="mb-0 font-weight-bold">Tenant Applications Awaiting Verification</h6><small class="text-muted">Shared onboarding applications; housing records remain unchanged.</small></div>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover mb-0">
@@ -109,7 +109,7 @@
                         @forelse($tenants as $tenant)
                             <tr>
                                 <td>{{ $tenant->serial_no }}</td><td>{{ $tenant->station_location }}</td><td>{{ $tenant->category }}</td>
-                                <td><a href="{{ route('tenant-register.edit', $tenant) }}">{{ $tenant->current_tenant ?: 'Vacant' }}</a></td>
+                                <td><a href="{{ route($this->registerRoute('edit'), $tenant) }}">{{ $tenant->current_tenant ?: 'Vacant' }}</a></td>
                                 <td>{{ $tenant->man_no }}</td><td>{{ $tenant->employer }}</td><td>{{ $tenant->location }}</td><td>{{ $tenant->physical_address }}</td>
                                 <td>{{ $tenant->area_m2 }}</td><td>{{ $tenant->bedrooms }}</td><td>{{ $tenant->open_closed_verandah_m2 }}</td><td>{{ $tenant->garage_m2 }}</td><td>{{ $tenant->servants_quarter_m2 }}</td><td>{{ $tenant->condition }}</td>
                                 <td>{{ $tenant->current_rental_charge !== null ? number_format((float) $tenant->current_rental_charge, 2) : '' }}</td>
@@ -120,7 +120,7 @@
                                 <td>{{ $tenant->water_charges !== null ? number_format((float) $tenant->water_charges, 2) : '' }}</td>
                                 <td>{{ $tenant->sewer_charges !== null ? number_format((float) $tenant->sewer_charges, 2) : '' }}</td>
                                 <td>{{ $tenant->proposed_total_amount !== null ? number_format((float) $tenant->proposed_total_amount, 2) : '' }}</td>
-                                <td><a class="btn btn-sm btn-outline-primary" href="{{ route('tenant-register.edit', $tenant) }}" aria-label="View or edit tenant record"><i class="fas fa-edit"></i></a></td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="{{ route($this->registerRoute('edit'), $tenant) }}" aria-label="View or edit tenant record"><i class="fas fa-edit"></i></a></td>
                             </tr>
                         @empty
                             <tr><td colspan="23" class="text-center text-muted py-5">No tenant records match these filters.</td></tr>

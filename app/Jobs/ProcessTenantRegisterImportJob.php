@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Imports\TenantRegisterImport;
 use App\Models\ImportError;
 use App\Models\ImportJob;
+use App\Models\TenantRegister;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -22,8 +23,11 @@ class ProcessTenantRegisterImportJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public function __construct(public int $importJobId)
+    public string $registerType = TenantRegister::EXISTING;
+
+    public function __construct(public int $importJobId, string $registerType = TenantRegister::EXISTING)
     {
+        $this->registerType = $registerType;
     }
 
     public function handle(): void
@@ -38,7 +42,7 @@ class ProcessTenantRegisterImportJob implements ShouldQueue
                 throw new RuntimeException('Could not find a header row containing Serial No. and Current Tenant.');
             }
 
-            Excel::import(new TenantRegisterImport($job, $headerRow), $fullPath);
+            Excel::import(new TenantRegisterImport($job, $headerRow, $this->registerType), $fullPath);
             $job->refresh();
 
             if ($job->processed_rows === 0) {

@@ -1,11 +1,11 @@
 <div>
-    <x-slot name="title">Import ZESCO Tenants Register</x-slot>
-    <x-slot name="pageHeader">Import ZESCO Tenants Register</x-slot>
+    <x-slot name="title">Import {{ $this->registerTitle() }}</x-slot>
+    <x-slot name="pageHeader">Import {{ $this->registerTitle() }}</x-slot>
 
     <div class="container-fluid">
         <div class="mb-3">
-            <a href="{{ route('tenant-register.index') }}" class="btn btn-outline-secondary btn-sm mb-2"><i class="fas fa-arrow-left mr-1"></i>Tenants Register</a>
-            <h5 class="font-weight-bold mb-1">Import Tenants Register</h5>
+            <a href="{{ route($this->registerRoute('index')) }}" class="btn btn-outline-secondary btn-sm mb-2"><i class="fas fa-arrow-left mr-1"></i>{{ $this->registerTitle() }}</a>
+            <h5 class="font-weight-bold mb-1">Import {{ $this->registerTitle() }}</h5>
             <p class="text-muted mb-0">Upload a consolidated Excel sheet with the agreed 22 columns. Re-importing the same property updates its existing record.</p>
         </div>
 
@@ -39,7 +39,7 @@
                     @foreach($this->errors as $error)
                         <div class="alert alert-danger mt-3 mb-0">@if($error->row_number)Row {{ $error->row_number }}: @else Workbook: @endif{{ $error->error_message }}</div>
                     @endforeach
-                    @if($this->job->status === 'completed')<div class="alert alert-success mt-3 mb-0">Import completed. Review the records in the Tenants Register.</div>
+                    @if($this->job->status === 'completed')<div class="alert alert-success mt-3 mb-0">Import completed. Review the records in the {{ $this->registerTitle() }}.</div>
                     @elseif($this->job->status === 'failed')<div class="alert alert-danger mt-3 mb-0">Import failed. Review the workbook error above or download row errors.</div>@endif
                 </div>
             </section>

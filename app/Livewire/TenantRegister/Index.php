@@ -10,6 +10,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use HasRegisterContext;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -18,6 +19,11 @@ class Index extends Component
     public string $stationLocation = '';
     public string $category = '';
     public string $employer = '';
+
+    public function mount(string $registerType = TenantRecord::EXISTING): void
+    {
+        $this->setRegisterContext($registerType);
+    }
 
     public function updatingSearch(): void
     {
@@ -43,7 +49,7 @@ class Index extends Component
     {
         $this->authorize('tenant_register.view');
 
-        $query = TenantRecord::query()
+        $query = TenantRecord::query()->where('register_type', $this->registerType)
             ->when($this->search !== '', function (Builder $query): void {
                 $search = '%' . $this->search . '%';
                 $query->where(function (Builder $query) use ($search): void {
@@ -68,11 +74,11 @@ class Index extends Component
             'pendingApplicationsCount' => TenantOnboardingApplication::query()
                 ->where('status', 'Pending Verification')
                 ->count(),
-            'totalTenants' => TenantRecord::count(),
-            'vacantUnits' => TenantRecord::query()->whereRaw('LOWER(TRIM(current_tenant)) = ?', ['vacant'])->count(),
-            'stations' => TenantRecord::query()->whereNotNull('station_location')->distinct()->orderBy('station_location')->pluck('station_location'),
-            'categories' => TenantRecord::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
-            'employers' => TenantRecord::query()->whereNotNull('employer')->where('employer', '<>', '')->distinct()->orderBy('employer')->pluck('employer'),
-        ])->layout('layouts.master', ['title' => 'ZESCO Tenants Register']);
+            'totalTenants' => TenantRecord::query()->where('register_type', $this->registerType)->count(),
+            'vacantUnits' => TenantRecord::query()->where('register_type', $this->registerType)->whereRaw('LOWER(TRIM(current_tenant)) = ?', ['vacant'])->count(),
+            'stations' => TenantRecord::query()->where('register_type', $this->registerType)->whereNotNull('station_location')->distinct()->orderBy('station_location')->pluck('station_location'),
+            'categories' => TenantRecord::query()->where('register_type', $this->registerType)->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'employers' => TenantRecord::query()->where('register_type', $this->registerType)->whereNotNull('employer')->where('employer', '<>', '')->distinct()->orderBy('employer')->pluck('employer'),
+        ])->layout('layouts.master', ['title' => $this->registerTitle()]);
     }
 }

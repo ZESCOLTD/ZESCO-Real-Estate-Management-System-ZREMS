@@ -31,8 +31,8 @@
                     </li>
                 @endcan
 
-                @canany(['tenant_register.view', 'asset_register.view'])
-                    @php $tenantsOpen = request()->routeIs('tenant-register.*', 'external-tenant-asset-register.*'); @endphp
+                @can('tenant_register.view')
+                    @php $tenantsOpen = request()->routeIs('tenant-register.*', 'external-tenant-register.*'); @endphp
                     <li class="nav-item {{ $tenantsOpen ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ $tenantsOpen ? 'active' : '' }}">
                             <i class="nav-icon fas fa-users"></i>
@@ -51,13 +51,11 @@
                                 </a>
                             </li>
                             @endcan
-                            @can('asset_register.view')
                                 <li class="nav-item">
-                                    <a href="{{ route('external-tenant-asset-register.index') }}" class="nav-link {{ request()->routeIs('external-tenant-asset-register.*') ? 'active' : '' }}">
+                                    <a href="{{ route('external-tenant-register.index') }}" class="nav-link {{ request()->routeIs('external-tenant-register.*') ? 'active' : '' }}">
                                         <i class="far fa-dot-circle nav-icon"></i><p>External Tenants Register</p>
                                     </a>
                                 </li>
-                            @endcan
                             @can('tenant_register.view')
                                 <li class="nav-item">
                                     <a href="{{ route('tenant-register.onboarding') }}" class="nav-link {{ request()->routeIs('tenant-register.onboarding*') ? 'active' : '' }}">
@@ -88,7 +86,7 @@
                             @endcan
                         </ul>
                     </li>
-                @endcanany
+                @endcan
 
                 @can('real_estate_projects.view')
                     @php $projectsOpen = request()->routeIs('real-estate-projects.*'); @endphp
