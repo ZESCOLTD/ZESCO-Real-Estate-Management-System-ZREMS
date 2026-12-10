@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\TenantRegister\Onboarding;
+use App\Models\TenantOnboardingApplication;
 use App\Models\User;
 use App\Services\PhrisEmployeeLookup;
 use Illuminate\Database\Schema\Blueprint;
@@ -34,6 +35,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
         DB::purge('tenant_onboarding_test');
         DB::purge('phris_connection');
 
+        (require database_path('migrations/0001_01_01_000000_create_users_table.php'))->up();
         (require database_path('migrations/2026_03_22_081542_create_permission_tables.php'))->up();
 
         Schema::create('tenant_registers', function (Blueprint $table): void {
@@ -42,6 +44,8 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             $table->string('category')->nullable();
             $table->softDeletes();
         });
+        (require database_path('migrations/2026_10_28_090000_create_tenant_onboarding_applications_table.php'))->up();
+        (require database_path('migrations/2026_10_28_110000_create_tenant_documents_and_history_tables.php'))->up();
         Schema::connection('phris_connection')->create('ipa_phris_view', function (Blueprint $table): void {
             $table->string('con_per_no');
             $table->string('name')->nullable();
@@ -57,6 +61,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
     public function test_applicant_type_updates_visible_fields_and_individual_identity_appears_in_review(): void
     {
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->assertSeeHtml('wire:model.live="form.tenant_type"')
             ->assertDontSee('NRC / Passport number')
             ->set('form.tenant_type', 'zesco_employee')
@@ -82,6 +87,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
         ]);
 
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->set('form.tenant_type', 'zesco_employee')
             ->set('form.man_no', ' m123 ')
             ->set('form.email', 'manual@example.test')
@@ -105,6 +111,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
     public function test_lookup_handles_empty_missing_and_unavailable_phris_without_destroying_form_data(): void
     {
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->set('form.tenant_type', 'zesco_employee')
             ->call('lookupEmployee')
             ->assertHasErrors(['form.man_no' => 'required'])
@@ -116,6 +123,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
 
         $this->mock(PhrisEmployeeLookup::class)->shouldReceive('find')->once()->andThrow(new \RuntimeException('Unavailable'));
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->set('form.tenant_type', 'zesco_employee')
             ->set('form.man_no', 'M123')
             ->set('form.applicant_name', 'Manually entered')
@@ -128,6 +136,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
     {
         $this->mock(PhrisEmployeeLookup::class)->shouldNotReceive('find');
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->set('form.tenant_type', 'individual')
             ->set('form.man_no', 'M123')
             ->call('lookupEmployee')
@@ -145,6 +154,7 @@ class TenantOnboardingApplicantTypeTest extends TestCase
         $disabledEmployer = 'wire:model="form.employer" disabled';
 
         Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
             ->assertSeeHtml($disabledName)
             ->call('nextStep')->assertHasErrors(['form.tenant_type'])
             ->set('form.tenant_type', 'individual')
@@ -161,5 +171,42 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             ->set('form.man_no', 'M456')
             ->assertSet('employeeLookupComplete', false)
             ->assertSeeHtml($disabledName);
+    }
+
+    public function test_new_application_starts_with_tenant_choice_and_previous_tenant_is_disabled(): void
+    {
+        Livewire::test(Onboarding::class)
+            ->assertSee('Choose a tenant')
+            ->assertSee('New tenant')
+            ->assertSeeHtml('class="btn btn-outline-secondary" disabled>Previous tenant')
+            ->assertDontSee('Tenant information')
+            ->call('startNewTenant')
+            ->assertSee('Tenant information')
+            ->set('form.applicant_name', 'Test applicant')
+            ->call('backToTenantChoice')
+            ->assertSee('Choose a tenant')
+            ->call('startNewTenant')
+            ->assertSet('form.applicant_name', 'Test applicant');
+    }
+
+    public function test_existing_draft_opens_directly_in_wizard(): void
+    {
+        $application = TenantOnboardingApplication::create([
+            'tenant_type' => 'individual', 'applicant_name' => 'Existing draft',
+            'status' => 'Draft',
+        ]);
+
+        Livewire::test(Onboarding::class, ['application' => $application])
+            ->assertSet('onboardingStarted', true)
+            ->assertSee('Tenant information')
+            ->assertDontSee('Choose a tenant')
+            ->assertSet('form.applicant_name', 'Existing draft');
+    }
+
+    public function test_new_tenant_must_be_selected_before_saving_or_searching(): void
+    {
+        Livewire::test(Onboarding::class)->call('saveDraft')->assertForbidden();
+        Livewire::test(Onboarding::class)->call('lookupEmployee')->assertForbidden();
+        $this->assertDatabaseCount('tenant_onboarding_applications', 0);
     }
 }

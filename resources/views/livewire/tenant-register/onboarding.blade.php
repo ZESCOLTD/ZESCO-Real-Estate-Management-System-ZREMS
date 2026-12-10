@@ -23,6 +23,10 @@
         .tenant-onboarding .review-item { border-bottom: 1px solid #edf0ef; min-height: 57px; padding: .55rem 0; }
         .tenant-onboarding .actions { align-items: center; border-top: 1px solid var(--tenant-line); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; }
         .tenant-onboarding .action-group { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .tenant-onboarding .tenant-choice { border: 1px solid var(--tenant-line); border-radius: .5rem; display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.25rem; }
+        .tenant-onboarding .tenant-choice h5 { color: var(--tenant-ink); font-size: 1rem; font-weight: 700; margin: 0; }
+        .tenant-onboarding .tenant-choice p { color: var(--tenant-muted); font-size: .85rem; margin-bottom: .5rem; }
+        .tenant-onboarding .tenant-choice button { align-self: flex-start; margin-top: auto; }
         @media (max-width: 575.98px) {
             .tenant-onboarding .onboarding-heading { flex-direction: column; }
             .tenant-onboarding .step-label { display: block; margin-top: .25rem; }
@@ -52,6 +56,26 @@
 
         <section class="card elevation-2">
             <div class="card-body">
+                @if(! $onboardingStarted)
+                    <h4 class="section-title">Choose a tenant</h4>
+                    <p class="intro mb-3">Is this a new tenant or someone who has previously been a tenant?</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="tenant-choice">
+                                <h5>New tenant</h5>
+                                <p>Start a new tenant onboarding application.</p>
+                                <button type="button" class="btn btn-primary" wire:click="startNewTenant">Onboard new tenant</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="tenant-choice">
+                                <h5>Previous tenant</h5>
+                                <p>Find a former tenant and start a new application. This option is not yet available.</p>
+                                <button type="button" class="btn btn-outline-secondary" disabled>Previous tenant · Coming soon</button>
+                            </div>
+                        </div>
+                    </div>
+                @else
                 <div class="step-strip" aria-label="Application steps">
                     @foreach(['Tenant', 'Contact', 'Housing', 'Documents', 'Review'] as $index => $label)
                         <div class="step-item {{ $currentStep === $index + 1 ? 'is-active' : '' }}">
@@ -79,7 +103,7 @@
                             @error('form.applicant_name')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         @if($form['tenant_type'] === 'zesco_employee')
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                                 <label for="man-no">Man No. <span class="text-danger">*</span></label>
                                 <div class="input-group" style="max-width: 220px;">
                                     <input id="man-no" type="text" class="form-control" wire:model.change="form.man_no">
@@ -90,7 +114,7 @@
                                 <small class="help-text d-block">Look up the employee in PHRIS to unlock the remaining fields.</small>
                                 @error('form.man_no')<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-8">
                                 <label for="employer">Employer / business unit</label>
                                 <input id="employer" type="text" class="form-control" wire:model="form.employer" @disabled(! $this->canEditApplicantDetails())>
                                 @error('form.employer')<small class="text-danger">{{ $message }}</small>@enderror
@@ -235,6 +259,8 @@
                     <div class="action-group">
                         @if($currentStep > 1)
                             <button type="button" class="btn btn-outline-secondary" wire:click="previousStep">Back</button>
+                        @elseif(! $application)
+                            <button type="button" class="btn btn-outline-secondary" wire:click="backToTenantChoice">Back</button>
                         @endif
                         <button type="button" class="btn btn-outline-primary" wire:click="saveDraft" wire:loading.attr="disabled">Save Draft</button>
                         @if($currentStep < 5)
@@ -244,6 +270,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
             </div>
         </section>
     </div>

@@ -31,6 +31,9 @@ class Onboarding extends Component
     #[Locked]
     public bool $employeeLookupComplete = false;
 
+    #[Locked]
+    public bool $onboardingStarted = false;
+
     public array $form = [
         'tenant_type' => '',
         'applicant_name' => '',
@@ -57,6 +60,7 @@ class Onboarding extends Component
         if ($application?->exists) {
             $this->applicationId = $application->id;
             $this->authorizeApplication($application);
+            $this->onboardingStarted = true;
             foreach (array_keys($this->form) as $field) {
                 $this->form[$field] = $application->{$field} ?? '';
             }
@@ -65,9 +69,25 @@ class Onboarding extends Component
         }
     }
 
+    public function startNewTenant(): void
+    {
+        $this->authorizeCurrentForm();
+        $this->onboardingStarted = true;
+    }
+
+    public function backToTenantChoice(): void
+    {
+        $this->authorizeCurrentForm();
+        if ($this->applicationId === null) {
+            $this->onboardingStarted = false;
+            $this->currentStep = 1;
+        }
+    }
+
     public function nextStep(): void
     {
         $this->authorizeCurrentForm();
+        abort_unless($this->onboardingStarted, 403);
         if (! $this->canEditApplicantDetails()) {
             $this->addError('form.tenant_type', $this->form['tenant_type'] === 'zesco_employee'
                 ? 'Look up the employee before continuing.'
@@ -97,6 +117,7 @@ class Onboarding extends Component
     public function lookupEmployee(PhrisEmployeeLookup $lookup): void
     {
         $this->authorizeCurrentForm();
+        abort_unless($this->onboardingStarted, 403);
         $this->resetErrorBag('form.man_no');
         $this->resetErrorBag('form.tenant_type');
         $this->employeeLookupComplete = false;
@@ -173,6 +194,7 @@ class Onboarding extends Component
     public function saveDraft(): void
     {
         $this->authorizeCurrentForm();
+        abort_unless($this->onboardingStarted, 403);
         $application = $this->persist();
 
         session()->flash('success', 'Draft saved. You can return to it before submitting.');
@@ -183,6 +205,7 @@ class Onboarding extends Component
     public function submitForVerification(): void
     {
         $this->authorizeCurrentForm();
+        abort_unless($this->onboardingStarted, 403);
         if (! $this->canEditApplicantDetails()) {
             $this->addError('form.tenant_type', 'Select an applicant type and look up the employee if applicable before submitting.');
 
