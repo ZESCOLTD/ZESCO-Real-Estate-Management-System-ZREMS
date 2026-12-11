@@ -1,7 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Services\Auth\WindowsAuthenticationService;
 use Laravel\Fortify\Features;
+
+beforeEach(function () {
+    config(['windows-login.enabled' => false]);
+});
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -10,6 +15,8 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
+    $this->mock(WindowsAuthenticationService::class)->shouldNotReceive('verifyPassword');
+
     $user = User::factory()->create([
         'man_no' => 'M001',
     ]);
@@ -24,6 +31,47 @@ test('users can authenticate using the login screen', function () {
         ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
+});
+
+test('Windows login verifies the password with Active Directory and keeps the existing account', function () {
+    config(['windows-login.enabled' => true]);
+    $user = User::factory()->create(['man_no' => 'M004']);
+    $localPassword = $user->getAuthPassword();
+
+    $this->mock(WindowsAuthenticationService::class)
+        ->shouldReceive('verifyPassword')->once()
+        ->withArgs(fn (User $account, string $password) => $account->is($user) && $password === 'windows-password')
+        ->andReturnTrue();
+
+    $this->post(route('login.store'), ['man_no' => 'm004', 'password' => 'windows-password'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->getAuthPassword())->toBe($localPassword);
+});
+
+test('Windows login does not fall back to a valid local password', function () {
+    config(['windows-login.enabled' => true]);
+    $user = User::factory()->create(['man_no' => 'M005']);
+
+    $this->mock(WindowsAuthenticationService::class)
+        ->shouldReceive('verifyPassword')->once()->andReturnFalse();
+
+    $this->post(route('login.store'), ['man_no' => $user->man_no, 'password' => 'password'])
+        ->assertSessionHasErrorsIn('man_no');
+
+    $this->assertGuest();
+});
+
+test('Windows login requires an existing ZREMS user', function () {
+    config(['windows-login.enabled' => true]);
+    $this->mock(WindowsAuthenticationService::class)->shouldNotReceive('verifyPassword');
+
+    $this->post(route('login.store'), ['man_no' => 'UNKNOWN', 'password' => 'windows-password'])
+        ->assertSessionHasErrorsIn('man_no');
+
+    $this->assertGuest();
 });
 
 test('users can not authenticate with invalid password', function () {

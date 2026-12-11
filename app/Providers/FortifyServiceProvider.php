@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
+use App\Services\Auth\WindowsAuthenticationService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use SensitiveParameter;
 use Laravel\Fortify\Contracts\RegisterResponse;
 use App\Actions\Fortify\CustomRegisterResponse;
 
@@ -45,19 +47,41 @@ class FortifyServiceProvider extends ServiceProvider
                 'password' => ['required', 'string'],
             ]);
 
+            // Fortify checks credentials again after the two-factor stage.
+            $verified = $request->attributes->get('zrems.windows-login.verified-user');
+            if ($verified instanceof User) {
+                return $verified;
+            }
+
             // Convert to uppercase
             $manNo = Str::upper($request->man_no);
 
             $user = User::where('man_no', $manNo)->first();
 
-            if ($user && Hash::check($request->password, $user->password)) {
-                return $user;
+            if (! $user || ! $this->verifyPassword($user, $request->input('password'))) {
+                return null;
             }
 
-            return null;
+            if (config('windows-login.enabled')) {
+                $request->attributes->set('zrems.windows-login.verified-user', $user);
+            }
+
+            return $user;
         });
 
+        if (config('windows-login.enabled')) {
+            Fortify::confirmPasswordsUsing(fn (User $user, #[SensitiveParameter] string $password): bool =>
+                $this->verifyPassword($user, $password));
+        }
+
         $this->configureRateLimiting();
+    }
+
+    private function verifyPassword(User $user, #[SensitiveParameter] string $password): bool
+    {
+        return config('windows-login.enabled')
+            ? $this->app->make(WindowsAuthenticationService::class)->verifyPassword($user, $password)
+            : Hash::check($password, $user->getAuthPassword());
     }
 
     /**

@@ -38,7 +38,7 @@
             <div class="relative">
                 <flux:input
                     name="password"
-                    :label="__('Password')"
+                    :label="config('windows-login.enabled') ? __('Windows password') : __('Password')"
                     type="password"
                     required
                     autocomplete="current-password"
@@ -53,7 +53,9 @@
                         <span></span>
                         @enderror
 
-                        @if (Route::has('password.request'))
+                        @if (config('windows-login.enabled'))
+                            <span class="text-sm">{{ __('Use your Active Directory password.') }}</span>
+                        @elseif (Route::has('password.request'))
                             <flux:link
                                 class="text-sm text-decoration-none"
                                 :href="route('password.request')"

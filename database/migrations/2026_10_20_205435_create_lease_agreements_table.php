@@ -32,8 +32,7 @@ return new class extends Migration
 
             $table->foreignId('lease_status_id')
                 ->nullable()
-                ->constrained('lease_statuses')
-                ->restrictOnDelete();
+                ->constrained('lease_statuses');
 
             $table->text('comment')->nullable();
 

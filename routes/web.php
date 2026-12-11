@@ -3,7 +3,6 @@
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\UtilsController;
 use App\Livewire\Acquisitions\Spms\SpmsDocumentShow;
-use App\Livewire\Admin\EmailLogIndex;
 use App\Livewire\DashboardIndex;
 use App\Livewire\Imports\FmsAssetRegisterImport;
 use App\Livewire\AssetRegister\Index as InternalAssetRegisterIndex;
@@ -87,7 +86,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard');
     Route::get('/notifications', App\Livewire\Notifications\Index::class)->name('notifications.index');
     Route::get('/settings/notifications', NotificationPreferences::class)->name('settings.notifications');
-    Route::get('/admin/email-log', EmailLogIndex::class)->name('admin.email_log');
 
     Route::get('/real-estate-projects/dashboard', RealEstateProjectDashboard::class)
         ->middleware('can:real_estate_projects.view')

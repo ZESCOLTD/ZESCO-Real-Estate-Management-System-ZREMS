@@ -206,9 +206,7 @@
                 @auth
                     @php
                         $notifOpen = request()->routeIs('notifications.*')
-                            || request()->routeIs('settings.notifications')
-                            || request()->routeIs('admin.email_log');
-                        $canSeeEmailLog = \App\Models\ServiceDepartmentPerson::where('hod_user_id', auth()->id())->exists();
+                            || request()->routeIs('settings.notifications');
                     @endphp
                     <li class="nav-item {{ $notifOpen ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ $notifOpen ? 'active' : '' }}">
@@ -226,13 +224,6 @@
                                     <i class="far fa-dot-circle nav-icon"></i><p>My Preferences</p>
                                 </a>
                             </li>
-                            @if($canSeeEmailLog)
-                                <li class="nav-item">
-                                    <a href="{{ route('admin.email_log') }}" class="nav-link {{ request()->routeIs('admin.email_log') ? 'active' : '' }}">
-                                        <i class="far fa-dot-circle nav-icon text-warning"></i><p>Email Audit Log</p>
-                                    </a>
-                                </li>
-                            @endif
                         </ul>
                     </li>
                 @endauth
