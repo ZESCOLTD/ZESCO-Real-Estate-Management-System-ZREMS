@@ -32,6 +32,9 @@ class Onboarding extends Component
     public bool $employeeLookupComplete = false;
 
     #[Locked]
+    public bool $hasSavedEmployeeDetails = false;
+
+    #[Locked]
     public bool $onboardingStarted = false;
 
     public array $form = [
@@ -64,6 +67,9 @@ class Onboarding extends Component
             foreach (array_keys($this->form) as $field) {
                 $this->form[$field] = $application->{$field} ?? '';
             }
+            $this->hasSavedEmployeeDetails = $application->tenant_type === 'zesco_employee'
+                && filled($application->man_no)
+                && filled($application->applicant_name);
         } else {
             $this->authorize('tenant_register.view');
         }
@@ -109,6 +115,7 @@ class Onboarding extends Component
             }
             $this->phrisFilledFields = [];
             $this->employeeLookupComplete = false;
+            $this->hasSavedEmployeeDetails = false;
             $this->employeeLookupMessage = '';
             $this->employeeLookupStatus = '';
         }
@@ -176,7 +183,7 @@ class Onboarding extends Component
     public function canEditApplicantDetails(): bool
     {
         return in_array($this->form['tenant_type'], ['zesco_employee', 'organization', 'individual'], true)
-            && ($this->form['tenant_type'] !== 'zesco_employee' || $this->employeeLookupComplete);
+            && ($this->form['tenant_type'] !== 'zesco_employee' || $this->employeeLookupComplete || $this->hasSavedEmployeeDetails);
     }
 
     public function previousStep(): void

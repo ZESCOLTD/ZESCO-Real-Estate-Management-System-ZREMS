@@ -209,4 +209,39 @@ class TenantOnboardingApplicantTypeTest extends TestCase
         Livewire::test(Onboarding::class)->call('lookupEmployee')->assertForbidden();
         $this->assertDatabaseCount('tenant_onboarding_applications', 0);
     }
+
+    public function test_saved_employee_details_unlock_draft_and_returned_applications_without_lookup(): void
+    {
+        $this->mock(PhrisEmployeeLookup::class)->shouldNotReceive('find');
+
+        foreach (['Draft', 'Returned for Correction'] as $status) {
+            $application = TenantOnboardingApplication::create([
+                'tenant_type' => 'zesco_employee', 'man_no' => '12345',
+                'applicant_name' => 'Saved Employee', 'status' => $status,
+            ]);
+
+            Livewire::test(Onboarding::class, ['application' => $application])
+                ->assertSet('employeeLookupComplete', false)
+                ->assertSet('hasSavedEmployeeDetails', true)
+                ->assertDontSeeHtml('wire:model="form.applicant_name" autocomplete="name" disabled')
+                ->call('nextStep')->assertHasNoErrors()->assertSet('currentStep', 2)
+                ->call('previousStep')
+                ->set('form.man_no', '54321')
+                ->assertSet('hasSavedEmployeeDetails', false)
+                ->assertSeeHtml('wire:model="form.applicant_name" autocomplete="name" disabled')
+                ->call('nextStep')->assertHasErrors(['form.tenant_type']);
+        }
+    }
+
+    public function test_incomplete_employee_draft_still_requires_lookup(): void
+    {
+        $application = TenantOnboardingApplication::create([
+            'tenant_type' => 'zesco_employee', 'man_no' => '12345', 'status' => 'Draft',
+        ]);
+
+        Livewire::test(Onboarding::class, ['application' => $application])
+            ->assertSet('hasSavedEmployeeDetails', false)
+            ->assertSeeHtml('wire:model="form.applicant_name" autocomplete="name" disabled')
+            ->call('nextStep')->assertHasErrors(['form.tenant_type']);
+    }
 }

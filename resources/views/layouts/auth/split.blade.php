@@ -188,7 +188,7 @@
     {{-- ===================================================== --}}
     {{-- RIGHT LOGIN SECTION --}}
     {{-- ===================================================== --}}
-    <div class="relative flex items-center justify-center overflow-hidden px-6 py-10 lg:px-20">
+    <div class="relative flex min-h-0 flex-col items-center overflow-x-hidden overflow-y-auto px-6 py-10 lg:px-20">
 
         {{-- Decorative Background Elements --}}
         <div
@@ -200,7 +200,7 @@
         </div>
 
         {{-- LOGIN WRAPPER --}}
-        <div class="relative z-10 w-full max-w-md">
+        <div class="relative z-10 my-auto w-full max-w-md shrink-0">
 
             {{-- Mobile Logo --}}
             <div class="mb-10 flex flex-col items-center lg:hidden">
