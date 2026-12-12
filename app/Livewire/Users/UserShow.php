@@ -4,57 +4,69 @@ namespace App\Livewire\Users;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class UserShow extends Component
 {
     public User $user;
 
-    public $name, $email, $role_id, $mobile_no, $man_no, $password;
+    public ?int $roleToAssign = null;
 
     public function mount(User $user)
     {
         $this->user = $user;
-
-        $this->name = $user->name;
-        $this->email = $user->email;
-        $this->role_id = $user->role_id;
-        $this->mobile_no = $user->mobile_no;
-        $this->man_no = $user->man_no;
     }
 
-    public function update()
+    public function assignRole(): void
     {
-        $this->validate([
-            'name' => 'required',
-            'email' => 'nullable|email|unique:users,email,' . $this->user->id,
-            'role_id' => 'required',
-        ]);
+        $actor = auth()->user();
+        abort_unless($this->canAssignRoles($actor), 403);
 
-        $this->user->update([
-            'name' => $this->name,
-            'email' => $this->email,
-            'mobile_no' => $this->mobile_no,
-            'man_no' => $this->man_no,
-            'role_id' => $this->role_id,
-        ]);
+        $available = $this->assignableRoles($actor)->keyBy('id');
+        $validated = $this->validate([
+            'roleToAssign' => ['required', 'integer', Rule::in($available->keys()->all())],
+        ], [], ['roleToAssign' => __('role')]);
 
-        if ($this->password) {
-            $this->user->update([
-                'password' => Hash::make($this->password)
-            ]);
-        }
+        $this->user->assignRole($available->get($validated['roleToAssign']));
+        $this->reset('roleToAssign');
+        session()->flash('role-assigned', __('Role assigned successfully.'));
+    }
 
-        session()->flash('success', 'User updated successfully.');
+    protected function canAssignRoles(?User $actor): bool
+    {
+        return $actor !== null && ! $actor->is($this->user)
+            && Gate::forUser($actor)->check(['users.update', 'configuration.manage']);
+    }
 
-        return redirect()->route('users.index');
+    protected function assignableRoles(User $actor): Collection
+    {
+        $isSuperAdmin = $actor->hasRole('Super Administrator');
+        $permissions = $isSuperAdmin ? collect() : $actor->getAllPermissions()->modelKeys();
+        $assigned = $this->user->roles()->pluck('roles.id')->all();
+
+        return Role::query()
+            ->where('guard_name', 'web')
+            ->whereNotIn('id', $assigned)
+            ->with('permissions')
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (Role $role) => $isSuperAdmin || (
+                $role->name !== 'Super Administrator'
+                && collect($role->permissions->modelKeys())->diff($permissions)->isEmpty()
+            ));
     }
 
     public function render()
     {
+        $actor = auth()->user();
+        $canAssignRoles = $this->canAssignRoles($actor);
+
         return view('livewire.users.show', [
-            'roles' => Role::all()
+            'canAssignRoles' => $canAssignRoles,
+            'assignableRoles' => $canAssignRoles ? $this->assignableRoles($actor) : collect(),
         ])->layout('layouts.master');
     }
 }

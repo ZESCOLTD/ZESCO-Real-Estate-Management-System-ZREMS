@@ -1,0 +1,271 @@
+.app-register {
+    --register-border: #e0e0e0;
+    --register-muted: #616161;
+    color: #242424;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    padding-bottom: 1rem;
+}
+
+.app-register__button {
+    background: #fff;
+    border-color: #8a8886;
+    border-radius: 4px;
+    color: #242424;
+    font-weight: 600;
+}
+
+.app-register__button:hover {
+    background: #f5f5f5;
+    color: #242424;
+}
+
+.app-register__button--primary {
+    background: var(--app-brand-accent);
+    border-color: var(--app-brand-on-accent);
+    color: var(--app-brand-on-accent);
+}
+
+.app-register__button--primary:hover {
+    background: var(--app-brand-accent);
+    background: color-mix(in srgb, var(--app-brand-accent) 85%, white);
+    color: var(--app-brand-on-accent);
+}
+
+.app-register :focus-visible {
+    outline: 2px solid var(--app-brand-primary);
+    outline-offset: 2px;
+}
+
+.app-register .form-control:focus,
+.app-register .custom-select:focus {
+    border-color: var(--app-brand-primary);
+}
+
+.app-register .form-control:focus,
+.app-register .custom-select:focus,
+.app-register .btn:focus,
+.app-register .page-link:focus {
+    box-shadow: none;
+}
+
+.app-register__metrics {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(var(--register-metric-columns, 4), minmax(0, 1fr));
+    margin: 0 0 1.25rem;
+}
+
+.app-register--three-metrics {
+    --register-metric-columns: 3;
+}
+
+.app-register input[type="checkbox"] {
+    accent-color: var(--app-brand-primary);
+}
+
+.app-register__metric,
+.app-register__surface,
+.app-register .modal-content {
+    background: #fff;
+    border: 1px solid var(--register-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.app-register__metric {
+    padding: 1rem;
+}
+
+.app-register__metric dt {
+    align-items: center;
+    color: var(--register-muted);
+    display: flex;
+    font-size: .875rem;
+    font-weight: 600;
+    gap: .5rem;
+    justify-content: space-between;
+}
+
+.app-register__metric dd {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.app-register__metric small {
+    color: var(--register-muted);
+    display: block;
+    font-size: .8125rem;
+    font-weight: 400;
+    margin-top: .25rem;
+}
+
+.app-register__metric-icon,
+.app-register__avatar {
+    align-items: center;
+    background: var(--app-brand-accent-tint, #f7f7f7);
+    color: var(--app-brand-primary);
+    display: inline-flex;
+    flex: 0 0 auto;
+    justify-content: center;
+}
+
+.app-register__metric-icon {
+    border-radius: 6px;
+    height: 2rem;
+    width: 2rem;
+}
+
+.app-register__progress {
+    background: var(--app-brand-primary);
+    color: var(--app-brand-on-primary);
+}
+
+.app-register__toolbar,
+.app-register__filters,
+.app-register__footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.app-register__toolbar,
+.app-register__footer {
+    background: #fff;
+    border-color: var(--register-border);
+    justify-content: space-between;
+    padding: .875rem 1rem;
+}
+
+.app-register__toolbar h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.app-register__search {
+    position: relative;
+}
+
+.app-register__search i {
+    color: var(--register-muted);
+    left: .75rem;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.app-register__search input {
+    max-width: 100%;
+    padding-left: 2.125rem;
+    width: 15rem;
+}
+
+.app-register__filters .form-control,
+.app-register__filters .custom-select {
+    border-color: #8a8886;
+    font-size: .875rem;
+}
+
+.app-register__table {
+    font-size: .875rem;
+}
+
+.app-register__table thead th {
+    background: #fafafa;
+    border-bottom: 1px solid var(--register-border);
+    border-top: 0;
+    color: var(--register-muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.app-register__table td,
+.app-register__table th {
+    border-color: var(--register-border);
+    padding: .75rem 1rem;
+    vertical-align: middle;
+}
+
+.app-register__table tbody tr:first-child td {
+    border-top: 0;
+}
+
+.app-register__table tbody tr:hover {
+    background: #f7f7f7;
+}
+
+.app-register__avatar {
+    border-radius: 50%;
+    font-weight: 600;
+    height: 2.25rem;
+    object-fit: cover;
+    width: 2.25rem;
+}
+
+.app-register__name {
+    font-weight: 600;
+}
+
+.app-register__status {
+    background: #e7f4e8;
+    border-radius: 1rem;
+    color: #0e6027;
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .2rem .625rem;
+}
+
+.app-register__status--banned {
+    background: #fce9e9;
+    color: #a4262c;
+}
+
+.app-register__table .dropdown-item i {
+    margin-right: .375rem;
+    text-align: center;
+    width: 1em;
+}
+
+.app-register__table .dropdown-item:active {
+    background: var(--app-brand-accent-tint, #ebebeb);
+    color: var(--app-brand-primary);
+}
+
+.app-register__footer .pagination {
+    margin-bottom: 0;
+}
+
+.app-register__footer .page-link {
+    color: var(--app-brand-primary);
+}
+
+.app-register__footer .page-item.active .page-link {
+    background: var(--app-brand-primary);
+    border-color: var(--app-brand-primary);
+    color: var(--app-brand-on-primary);
+}
+
+@media (max-width: 991.98px) {
+    .app-register__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-register__filters,
+    .app-register__search,
+    .app-register__search input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .app-register__metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

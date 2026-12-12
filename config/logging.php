@@ -52,6 +52,15 @@ return [
 
     'channels' => [
 
+        'workflow-tests' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/workflow-tests.log'),
+            'level' => 'info',
+            'days' => 14,
+            'permission' => 0600,
+            'locking' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

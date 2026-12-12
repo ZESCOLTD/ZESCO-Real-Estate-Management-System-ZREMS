@@ -1,245 +1,174 @@
-<div class="container-fluid">
+@inject('ui', 'App\Support\UiTypography')
 
-    {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="app-register user-details">
+    <x-slot name="title">{{ $user->name }} | {{ $ui->label('User management') }}</x-slot>
 
-        <div class="d-flex align-items-center">
+    @push('custom-styles')
+        <link href="{{ asset('assets-dashboard/css/app-register.css') }}" rel="stylesheet">
+        <link href="{{ asset('assets-dashboard/css/user-details.css') }}" rel="stylesheet">
+    @endpush
 
-            {{-- AVATAR --}}
-            <div class="position-relative mr-3">
+    @php
+        $lastSeen = $user->lastSeen();
+        $now = now();
+        $presence = match (true) {
+            $lastSeen?->gt($now->copy()->subMinutes(5)) => 'Online',
+            $lastSeen?->gte($now->copy()->subMinutes(10)) => 'Idle',
+            default => 'Offline',
+        };
+        $roleNames = $user->roles->pluck('name')->join(', ');
+        $status = $user->is_banned ? 'Banned' : 'Active';
+        $tabs = [
+            'overview' => ['Overview', 'fa-user', [
+                'Full name' => $user->name,
+                'Email' => $user->email,
+                'Man number' => $user->man_no,
+                'Phone' => $user->mobile_no,
+            ]],
+            'work' => ['Work info', 'fa-briefcase', [
+                'Directorate' => $user->directorate,
+                'Job title' => $user->job_title,
+                'Department' => $user->department,
+                'Station' => $user->station,
+            ]],
+            'activity' => ['Activity', 'fa-clock', [
+                'Last seen' => $lastSeen?->format('d M Y H:i') ?? 'Never',
+                'Account created' => $user->created_at?->format('d M Y H:i'),
+                'Account status' => $status,
+            ]],
+        ];
+    @endphp
 
-                @if($user->avatar)
-                    <img src="{{ asset('storage/'.$user->avatar) }}"
-                         class="rounded-circle shadow"
-                         style="width:70px; height:70px; object-fit:cover;">
-                @else
-                    <div class="rounded-circle d-flex align-items-center justify-content-center shadow"
-                         style="
-                            width:70px;
-                            height:70px;
-                            background: {{ config('theme.color_accent') }};
-                            color:#fff;
-                            font-size:20px;
-                            font-weight:600;">
-                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                    </div>
-                @endif
-
-                {{-- STATUS --}}
-                @php
-                    $lastSeen = $user->lastSeen();
-                    $isOnline = $lastSeen && $lastSeen->gt(now()->subMinutes(5));
-                    $isIdle = $lastSeen && $lastSeen->between(now()->subMinutes(10), now()->subMinutes(5));
-                @endphp
-
-                <span class="
-                    user-status-dot
-                    {{ $isOnline ? 'online' : ($isIdle ? 'idle' : 'offline') }}
-                "></span>
-
-            </div>
-
-            <div>
-                <h4 class="mb-0" style="color: {{ config('theme.color_primary') }}">
-                    {{ $user->name }}
-                </h4>
-                <small class="text-muted">
-                    {{ $user->email }}
-                </small>
-            </div>
-
-        </div>
-
-        <div>
-            <a href="{{ route('users.edit', $user->id) }}"
-               class="btn btn-warning mr-2">
-                <i class="fas fa-edit"></i> Edit
+    <x-page-header
+        :title="$user->name"
+        description="Review this user's account, work information, and activity."
+        :breadcrumbs="[
+            ['label' => 'Dashboard', 'href' => route('dashboard')],
+            ['label' => $ui->label('User management'), 'href' => route('users.index')],
+        ]"
+    >
+        <x-slot name="actions">
+            <a href="{{ route('users.index') }}" class="btn app-register__button">
+                <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> {{ $ui->label('Back to users') }}
             </a>
-
-            <a href="{{ route('users.index') }}"
-               class="btn btn-light">
-                Back
+            <a href="{{ route('users.edit', $user) }}" class="btn app-register__button app-register__button--primary">
+                <i class="fas fa-pencil-alt mr-1" aria-hidden="true"></i> {{ $ui->label('Edit user') }}
             </a>
-        </div>
-    </div>
+        </x-slot>
+    </x-page-header>
 
-    {{-- QUICK STATS --}}
-    <div class="row mb-4">
-
-        <div class="col-md-3 mb-3">
-            <div class="card elevation-2">
-                <div class="card-body">
-                    <small class="text-muted">Status</small>
-                    <h5 class="mb-0">
-                        {{ !$user->is_banned ? 'Active' : 'Banned' }}
-                    </h5>
+    <section class="card app-register__surface user-details__identity" aria-label="Profile">
+        <div class="position-relative">
+            @if ($user->avatar)
+                <img src="{{ asset('storage/'.$user->avatar) }}" class="app-register__avatar user-details__avatar" alt="">
+            @else
+                <div class="app-register__avatar user-details__avatar" aria-hidden="true">
+                    {{ Str::upper(Str::substr($user->name, 0, 2)) }}
                 </div>
+            @endif
+            <span class="user-status-dot {{ strtolower($presence) }}" aria-hidden="true"></span>
+        </div>
+        <div class="user-details__identity-copy">
+            <span class="user-details__eyebrow">{{ $ui->label('User profile') }}</span>
+            <h2 class="user-details__profile-name">{{ $user->name }}</h2>
+            @if ($user->job_title || $user->directorate)
+                <div>{{ collect([$user->job_title, $user->directorate])->filter()->join(' · ') }}</div>
+            @endif
+            <div class="text-muted">{{ $user->email ?: 'No email on record' }}</div>
+            <div class="user-details__badges">
+                <span class="app-register__status @if ($user->is_banned) app-register__status--banned @endif">{{ $status }}</span>
+                <span class="small text-muted">{{ $presence }}</span>
             </div>
         </div>
+    </section>
 
-        <div class="col-md-3 mb-3">
-            <div class="card elevation-2">
-                <div class="card-body">
-                    <small class="text-muted">Role</small>
-                    <h5 class="mb-0">
-                        {{ $user->role->name ?? '—' }}
-                    </h5>
-                </div>
+    <dl class="app-register__metrics user-details__metrics">
+        @foreach ([
+            ['Joined', $user->created_at?->format('d M Y') ?? 'Not recorded', 'fa-calendar-alt'],
+            ['Last seen', $lastSeen?->diffForHumans() ?? 'Never', 'fa-clock'],
+        ] as [$label, $value, $icon])
+            <div class="app-register__metric user-details__metric">
+                <dt>{{ $ui->label($label) }} <i class="fas {{ $icon }} app-register__metric-icon" aria-hidden="true"></i></dt>
+                <dd>{{ $value }}</dd>
             </div>
+        @endforeach
+    </dl>
+
+    <div class="user-details__layout">
+    <section class="card app-register__surface user-details__access" aria-labelledby="user-access-title">
+        <div class="card-header app-register__toolbar">
+            <h2 id="user-access-title"><i class="fas fa-user-shield mr-1" aria-hidden="true"></i> {{ $ui->label('Access roles') }}</h2>
         </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card elevation-2">
-                <div class="card-body">
-                    <small class="text-muted">Joined</small>
-                    <h5 class="mb-0">
-                        {{ $user->created_at->format('d M Y') }}
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card elevation-2">
-                <div class="card-body">
-                    <small class="text-muted">Last Seen</small>
-                    <h5 class="mb-0">
-                        {{ $user->lastSeen() ? $user->lastSeen()->diffForHumans() : 'Never' }}
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- MAIN CARD --}}
-    <div class="card elevation-2">
-
-        {{-- TABS --}}
-        <div class="card-header p-0 border-0">
-            <ul class="nav nav-tabs"
-                style="background: {{ config('theme.color_primary') }};">
-
-                <li class="nav-item">
-                    <a class="nav-link active text-white"
-                       data-toggle="tab"
-                       href="#overview">
-                        <i class="fas fa-user mr-1"></i> Overview
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       data-toggle="tab"
-                       href="#work">
-                        <i class="fas fa-briefcase mr-1"></i> Work Info
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       data-toggle="tab"
-                       href="#activity">
-                        <i class="fas fa-clock mr-1"></i> Activity
-                    </a>
-                </li>
-
-            </ul>
-        </div>
-
-        {{-- TAB CONTENT --}}
         <div class="card-body">
+            @if (session()->has('role-assigned'))
+                <p class="alert alert-success py-2" role="status">{{ session('role-assigned') }}</p>
+            @endif
 
-            <div class="tab-content">
+            @if ($roleNames)
+                <ul class="user-details__roles list-unstyled" aria-label="Assigned roles">
+                    @foreach ($user->roles->sortBy('name') as $role)
+                        <li>{{ $role->name }}</li>
+                    @endforeach
+                </ul>
+            @else
+                <p class="text-muted mb-0">{{ $user->role?->name ?? 'No role assigned' }}</p>
+            @endif
 
-                {{-- OVERVIEW --}}
-                <div class="tab-pane fade show active" id="overview">
-
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Full Name</label>
-                            <div class="fw-bold">{{ $user->name }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Email</label>
-                            <div class="fw-bold">{{ $user->email }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Man No</label>
-                            <div>{{ $user->man_no ?? '—' }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Phone</label>
-                            <div>{{ $user->mobile_no ?? '—' }}</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {{-- WORK --}}
-                <div class="tab-pane fade" id="work">
-
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Directorate</label>
-                            <div>{{ $user->directorate ?? '—' }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Job Title</label>
-                            <div>{{ $user->job_title ?? '—' }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Department</label>
-                            <div>{{ $user->department ?? '—' }}</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="text-muted">Station</label>
-                            <div>{{ $user->station ?? '—' }}</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {{-- ACTIVITY --}}
-                <div class="tab-pane fade" id="activity">
-
-                    <div class="mb-3">
-                        <label class="text-muted">Last Seen</label>
-                        <div class="fw-bold">
-                            {{ $user->lastSeen() ? $user->lastSeen()->format('d M Y H:i') : 'Never' }}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="text-muted">Account Created</label>
-                        <div>{{ $user->created_at->format('d M Y H:i') }}</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="text-muted">Status</label>
-                        <div>
-                            @if(!$user->is_banned)
-                                <span class="badge bg-success">Active</span>
-                            @else
-                                <span class="badge bg-danger">Banned</span>
-                            @endif
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
+            @if ($canAssignRoles)
+                @if ($assignableRoles->isNotEmpty())
+                    <form wire:submit="assignRole" class="mt-3">
+                        <label for="user-role-to-assign">{{ $ui->label('Add a role') }}</label>
+                        <select id="user-role-to-assign" class="custom-select @error('roleToAssign') is-invalid @enderror"
+                                wire:model="roleToAssign" required
+                                aria-describedby="user-role-hint @error('roleToAssign') user-role-error @enderror">
+                            <option value="">{{ $ui->label('Select a role') }}</option>
+                            @foreach ($assignableRoles as $role)
+                                <option value="{{ $role->id }}">{{ $role->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('roleToAssign')
+                            <p id="user-role-error" class="invalid-feedback" role="alert">{{ $message }}</p>
+                        @enderror
+                        <p id="user-role-hint" class="small text-muted mt-2 mb-2">Existing roles will be kept.</p>
+                        <button type="submit" class="btn btn-sm app-register__button app-register__button--primary">
+                            <i class="fas fa-plus mr-1" aria-hidden="true"></i> {{ $ui->label('Assign role') }}
+                        </button>
+                    </form>
+                @else
+                    <p class="small text-muted mt-3 mb-0">No additional roles are available to assign.</p>
+                @endif
+            @endif
         </div>
+    </section>
+
+    <section class="card app-register__surface" aria-label="User information">
+        <ul class="nav user-details__tabs" role="tablist" aria-label="User detail sections">
+            @foreach ($tabs as $key => [$label, $icon])
+                <li role="presentation">
+                    <button type="button" class="user-details__tab @if ($loop->first) active @endif"
+                            data-toggle="tab" data-target="#user-{{ $key }}" role="tab"
+                            id="user-tab-{{ $key }}" aria-controls="user-{{ $key }}"
+                            aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                        <i class="fas {{ $icon }} mr-1" aria-hidden="true"></i> {{ $ui->label($label) }}
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+        <div class="card-body tab-content">
+            @foreach ($tabs as $key => [$label, $icon, $fields])
+                <section class="tab-pane fade @if ($loop->first) show active @endif" id="user-{{ $key }}"
+                         role="tabpanel" aria-labelledby="user-tab-{{ $key }}">
+                    <dl class="user-details__fields">
+                        @foreach ($fields as $field => $value)
+                            <div>
+                                <dt>{{ $ui->label($field) }}</dt>
+                                <dd>{{ filled($value) ? $value : 'Not recorded' }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endforeach
+        </div>
+    </section>
     </div>
 </div>

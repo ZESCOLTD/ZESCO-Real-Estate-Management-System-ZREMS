@@ -1,6 +1,10 @@
 <?php
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Http\Controllers\AppearanceController;
+use App\Http\Controllers\UserGuideController;
+use App\Http\Controllers\WorkflowLookupController;
+use App\Http\Controllers\WorkflowTestController;
 use App\Http\Controllers\UtilsController;
 use App\Livewire\Acquisitions\Spms\SpmsDocumentShow;
 use App\Livewire\DashboardIndex;
@@ -84,6 +88,7 @@ Route::post('/register/verify', function (Request $request, CreateNewUser $creat
 })->name('register.verify');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard');
+    Route::get('/user-guide', UserGuideController::class)->name('user-guide.index');
     Route::get('/notifications', App\Livewire\Notifications\Index::class)->name('notifications.index');
     Route::get('/settings/notifications', NotificationPreferences::class)->name('settings.notifications');
 
@@ -327,6 +332,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/configurations/asset-register', InternalAssetRegisterConfigurations::class)
         ->middleware('can:configuration.manage')
         ->name('configurations.asset-register');
+    Route::middleware('can:configuration.manage')->group(function () {
+        Route::get('/configurations/appearance', [AppearanceController::class, 'edit'])
+            ->name('configurations.appearance.edit');
+        Route::patch('/configurations/appearance', [AppearanceController::class, 'update'])
+            ->name('configurations.appearance.update');
+        Route::get('/configurations/workflow-lookup', [WorkflowLookupController::class, 'index'])
+            ->name('configurations.workflow-lookup.index');
+        Route::post('/configurations/workflow-lookup', [WorkflowLookupController::class, 'search'])
+            ->name('configurations.workflow-lookup.search');
+        Route::get('/configurations/workflow-test', [WorkflowTestController::class, 'index'])
+            ->name('configurations.workflow-test.index');
+        Route::post('/configurations/workflow-test', [WorkflowTestController::class, 'run'])
+            ->name('configurations.workflow-test.run');
+    });
 
     Route::get('/fms-assets-register/index', App\Livewire\FmsAssetsRegister\Index::class)->name('fms_assets_register.index');
     Route::get('/fms-assets-register/{id}/show', App\Livewire\FmsAssetsRegister\Show::class)->name('fms_assets_register.show');
@@ -367,7 +386,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/users/{user}/show', UserShow::class)->name('users.show');
 
     Route::get('/configurations/workflows/workflow-definitions/index', App\Livewire\Configurations\Workflows\WorkflowDefinition\Index::class)->name('configurations.workflows.workflow_definitions.index');
-    Route::get('/configurations/workflows/workflow-definitions/{id}/show', App\Livewire\Configurations\Workflows\WorkflowDefinition\Show::class)->name('configurations.workflows.workflow_definitions.show');
+    Route::get('/configurations/workflows/workflow-definitions/{id}/show', App\Livewire\Configurations\Workflows\WorkflowDefinition\Index::class)->whereNumber('id')->name('configurations.workflows.workflow_definitions.show');
 
     Route::middleware(['auth'])->get('/support-center', AdminChatCenter::class)->name('support.center');
     Route::get('/lease-agreements/dashboard', LeaseDashboard::class)

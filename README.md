@@ -5,9 +5,29 @@ ZREMS (ZESCO Real Estate Management System) is a Laravel-based application for m
 
 [AGENTS.md](AGENTS.md) is the project-wide reference for development standards and is required reading for all AI coding agents working on ZREMS.
 
+## User guide
+
+After signing in, open **Help > User guide** in the sidebar. Search the articles or launch a walkthrough to spotlight controls on live pages. The surrounding page is lightly dimmed and blurred so the page layout stays recognizable, and an arrow points from the instructions to the current control. Topics follow the permissions available to your account; walkthroughs do not save or submit changes. Maintain guide content and walkthrough targets in [`config/user-guide.php`](config/user-guide.php) when related screens or access rules change.
+
+## Interface capitalization
+
+Sentence case is the default for interface labels. Users with `configuration.manage` can switch to title case, lowercase, or uppercase under **Configurations > Appearance**. The setting is saved in the database for everyone. It currently applies to the sidebar and supported English labels on Users, Roles & permissions, and the User guide. Older screens keep their existing casing until their labels are migrated. Lowercase and uppercase affect the whole label, including acronyms in that label, but never change names, IDs, or other stored content.
+
+## Workflow lookup
+
+Open **Configurations > Workflow lookup** with configuration management access. Enter a Man Number to see the employee's configured PHRIS roles and active position holders. Results update in place without reloading the page. The lookup reads `ipa_phris_view`, `hierarchies`, and `roles_phcms` on the application's default Oracle connection; it does not modify PHRIS or assign approvers.
+
+In **Configurations > Workflow definitions**, select **New workflow** or **Open workflow** to manage workflow details, approval steps, and per-step PHRIS roles in the same dialog. When a step's approver type is **Access role**, search and select a role from ZREMS **Roles & permissions**. PHRIS mappings are separate and follow the existing step order. In **Workflow definition roles**, save the mappings, enter an applicant's Man Number, and select **Preview role holders** to see active PHRIS holders for each mapped step. Blank mappings use the current approver setting. The PHRIS dropdown caches role IDs and names for 24 hours; previews and **Workflow lookup** query live employee and role-holder data. The preview does not assign an approver or change live routing. Apply the `create_workflow_definition_roles_table` migration to enable the role panel.
+
+## Workflow test
+
+Under **Configurations > Workflow test**, select a definition and enter an applicant's Man Number to simulate its active steps in order. A saved PHRIS role takes precedence in the simulation; otherwise it checks ZREMS role membership or applicant-specific user assignments. Other approver types are shown as unsupported. Runs add a reference and per-step outcomes to `storage/logs/workflow-tests-YYYY-MM-DD.log`, with up to 14 daily files retained, without storing names or Man Numbers in the log. No workflow instances, actions, or notifications are created.
+
 ## Oracle migrations
 
 Run `php artisan migrate` to apply pending migrations. If an earlier run stopped with `ORA-00955` while creating an ID sequence for tenant onboarding applications or lease expiry notification logs, rerun with the updated migrations. They reuse the existing tables and repair missing ID generators without dropping data.
+
+Apply the `create_app_settings_table` migration before serving the dashboard code that uses the appearance setting.
 
 ## Sign-in
 

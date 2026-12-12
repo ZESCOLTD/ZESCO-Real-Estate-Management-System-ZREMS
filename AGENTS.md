@@ -10,3 +10,33 @@ Every new or modified Laravel migration in `database\migrations` must work with 
 - **Generated IDs and names:** Check the driver's identifier-length limit. For long table names, use distinct, explicit sequence and trigger names that fit the limit. Follow the [OracleMigrationIds helper](app/Support/OracleMigrationIds.php) for the existing pattern.
 - **Failed migrations:** Oracle can retain schema changes from a failed migration. Account for partially created objects so a retry can safely finish the migration. Do not drop tables, erase data, or use `migrate:fresh` to recover a shared database.
 - **Verification:** Run `php artisan migrate` on a disposable Oracle development or test database before marking a migration verified. Test rollback and re-application there when the migration is designed to be reversible. If Oracle is unavailable, state that explicitly; `--pretend` and tests on another database are not substitutes.
+
+## 2. Use the shared page header
+
+For new or refreshed pages using `layouts.master`, render `<x-page-header>` in the page body instead of using the legacy `pageHeader` slot. Set `title` to the page's H1 and pass linked ancestors as `breadcrumbs`, ordered from root to parent. Each item takes `label` and `href`; the component adds the current page from `title`. Use `description` and the `actions` slot as needed. In Livewire pages, keep the component within the Livewire root so the header actions remain interactive. See [User Management](resources/views/livewire/users/index.blade.php) for an example.
+
+## 3. Keep sidebar styling scoped
+
+Keep shared sidebar styles scoped to `.app-sidebar` in `public/assets-dashboard/css/app-sidebar.css`. Preserve the AdminLTE treeview and pushmenu hooks and the existing Blade permission checks when updating sidebar navigation.
+
+## 4. Use the configured ZESCO palette
+
+In dashboard stylesheets, use the `--app-brand-*` CSS variables exposed by `layouts.master` from `config/theme.php` instead of hard-coding brand colors. Use dark text on the orange accent and light text on the slate primary. Keep semantic status colors independent of the brand palette.
+
+## 5. Follow the User Management UI pattern
+
+Use a Microsoft Fluent-inspired design with ZESCO branding for new and refreshed dashboard screens. Treat the [User Management page](resources/views/livewire/users/index.blade.php) and its [stylesheet](public/assets-dashboard/css/app-register.css) as the reference. Apply this pattern when changing a screen; do not redesign unrelated pages as part of the same task.
+
+- **Page hierarchy:** Use the shared breadcrumb header from section 2. Put the page title and a short description on the left and page-level actions in the header's action slot. Give the main action the ZESCO orange treatment; keep secondary actions neutral. Put record-level actions in the register or detail view, not in the page header.
+- **Visual style:** Use Segoe UI with system fallbacks, light neutral backgrounds, white surfaces, subtle borders and shadows, and consistent spacing. Use the configured palette from section 4. Keep the shared sidebar from section 3 rather than making a separate navigation shell.
+- **Register layout:** When useful, show key metrics in compact cards above the register. Put the register title, search, and relevant filters in a toolbar. Use clear column headers, text labels on status badges, a row action menu for multiple actions, and a results count with pagination when needed. Give users visible loading feedback and distinguish an empty register from a filter that returns no matches.
+- **Responsive and accessible:** Let header actions and filters wrap, stack metric cards on narrow screens, and contain table scrolling within the register. Label controls, keep keyboard focus visible, and never use color alone to convey status or selection.
+- **Implementation:** Reuse existing Blade components and Livewire/AdminLTE conventions before adding new patterns or dependencies. For register screens, reuse the `.app-register` classes in the [shared stylesheet](public/assets-dashboard/css/app-register.css). Scope any page-specific CSS to a page root class, load it through the `custom-styles` stack, and preserve existing routes, permission checks, and Livewire behavior.
+
+For split views, see [Roles & Permissions](resources/views/livewire/configurations/roles/index.blade.php): keep row selection separate from secondary actions, stack the panes on narrow screens, and keep permission previews read-only until the user chooses to edit.
+
+## 6. Use sentence case for interface copy
+
+Write new and refreshed English headings, breadcrumbs, navigation labels, tabs, buttons, and form labels in sentence case: `User management`, `Edit user`, `Sync PHRIS users`. Keep proper nouns and acronyms as written. Do not use CSS `text-transform` for interface copy.
+
+Pass fixed labels through `App\Support\UiTypography::label()` via Blade `@inject('ui', 'App\Support\UiTypography')` so they follow the application-wide setting under **Configurations > Appearance**. For `<x-page-header>`, format fixed `title` and breadcrumb `label` values before passing them in. Render user names, role names, identifiers, and other record values directly; never send them through the formatter. Keep descriptions and other prose in normal sentence case regardless of the setting, and leave translated labels to their locale's casing conventions.

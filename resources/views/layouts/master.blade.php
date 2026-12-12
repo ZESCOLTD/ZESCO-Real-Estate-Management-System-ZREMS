@@ -1,3 +1,4 @@
+@php($guideStep = request()->query->has('guide') ? app(\App\Services\UserGuide::class)->activeStep(request()) : null)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,6 +25,19 @@
 
 {{--    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>--}}
     <style>
+        :root {
+            --app-brand-primary: {{ config('theme.color_primary') }};
+            --app-brand-accent: {{ config('theme.color_accent') }};
+            --app-brand-on-primary: {{ config('theme.color_primary_text_light') }};
+            --app-brand-on-accent: {{ config('theme.color_primary_text_dark') }};
+        }
+
+        @supports (color: color-mix(in srgb, black, white)) {
+            :root {
+                --app-brand-accent-tint: color-mix(in srgb, var(--app-brand-accent) 14%, white);
+            }
+        }
+
         /*body {*/
         /*    font-family: 'Inter', sans-serif;*/
         /*    -webkit-font-smoothing: antialiased;*/
@@ -83,25 +97,9 @@
          .text-uppercase-input {
              text-transform: uppercase;
          }
-        .nav-icon {
-            color: {{config('theme.color_accent')}} !important;
-        }
-
-        .nav-link.active {
+        .nav-link.active:not(.app-sidebar .nav-link) {
             background-color: {{config('theme.color_accent')}} !important;
             color: #fff !important;
-        }
-
-        /* Fix icon visibility when active */
-        .nav-link.active .nav-icon {
-            color: #fff !important;
-        }
-        .nav-link p {
-            color: #fff !important;
-        }
-
-        .nav-header {
-            color: {{config('theme.color_accent')}} !important;
         }
 
 
@@ -190,8 +188,15 @@
 
     <link href="{{ asset('assets-dashboard/css/select2/select2.min.css')}}" rel="stylesheet"/>
     <link href="{{ asset('assets-dashboard/css/select2/select2-bootstrap4.min.css')}}" rel="stylesheet"/>
+    <link href="{{ asset('assets-dashboard/css/page-header.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets-dashboard/css/app-sidebar.css') }}" rel="stylesheet">
 
     @stack('custom-styles')
+    @if ($guideStep)
+        <link href="{{ asset('assets-dashboard/css/app-register.css') }}" rel="stylesheet">
+        <link href="{{ asset('assets-dashboard/css/user-guide.css') }}" rel="stylesheet">
+        <script type="module" src="{{ asset('assets-dashboard/js/user-guide.js') }}"></script>
+    @endif
     @livewireStyles
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -206,13 +211,15 @@
 
     <div class="content-wrapper">
         <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{ $pageHeader ?? '' }}</h1>
+            @isset($pageHeader)
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0 text-dark">{{ $pageHeader }}</h1>
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endisset
         </div>
 
         <section class="content">
@@ -225,6 +232,9 @@
 
     <aside class="control-sidebar control-sidebar-dark"></aside>
 </div>
+@if ($guideStep)
+    @include('user-guide.walkthrough', ['step' => $guideStep])
+@endif
 <div id="supportChatBox"
      style="display: none;
        position: fixed;
