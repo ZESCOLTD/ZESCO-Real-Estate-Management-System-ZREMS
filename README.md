@@ -31,6 +31,8 @@ Apply the `create_app_settings_table` migration before serving the dashboard cod
 
 ## Sign-in
 
+The login page uses its own ZESCO-branded layout and a local illustration of buildings and office furniture. Groups of windows light up in an overlapping loop that can be paused using **Pause window lights**. The illustration stays static when the browser requests reduced motion. Guest login labels use sentence case without querying the database-backed Appearance setting. Password reset, registration, and two-factor screens still use the shared auth layout.
+
 Man Number identifies an existing ZREMS user in both modes. Leave `WINDOWS_LOGIN_ENABLED` unset or set it to `false` to use local passwords. Set it to `true` to verify passwords against Active Directory. ZREMS uses the active employee's PHCMS work email to find the corresponding AD account; it does not create local accounts, change roles, or fall back to local passwords.
 
 For AD mode, configure `LDAP_HOST` (comma-separated for multiple hosts), `LDAP_BASE_DN`, `LDAP_USERNAME`, and `LDAP_PASSWORD` with a read-only directory account. Use trusted directory certificates and either LDAPS (`LDAP_PORT=636`, `LDAP_TLS=true`, `LDAP_STARTTLS=false`) or StartTLS (`LDAP_PORT=389`, `LDAP_TLS=false`, `LDAP_STARTTLS=true`). Apply `.env` changes with `php artisan config:clear` or rebuild the configuration cache if your deployment uses one.

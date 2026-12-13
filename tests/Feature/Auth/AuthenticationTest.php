@@ -9,9 +9,23 @@ beforeEach(function () {
 });
 
 test('login screen can be rendered', function () {
-    $response = $this->get(route('login'));
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('Buildings')
+        ->assertSee('Office furniture')
+        ->assertSee('name="man_no"', false)
+        ->assertSee('autocomplete="current-password"', false)
+        ->assertSee('data-test="login-button"', false);
+});
 
-    $response->assertOk();
+test('login screen shows the Active Directory guidance in Windows mode', function () {
+    config(['windows-login.enabled' => true]);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('Windows password')
+        ->assertSee('Use your Active Directory password.')
+        ->assertDontSee('Forgot your password?');
 });
 
 test('users can authenticate using the login screen', function () {

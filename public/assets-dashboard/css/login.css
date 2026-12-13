@@ -1,0 +1,295 @@
+.estate-login {
+    --estate-page: #f0f4f7;
+    --estate-surface: #fff;
+    --estate-ink: #182a37;
+    --estate-muted: #4c606f;
+    --estate-border: #d6e0e7;
+    --estate-focus: #175b87;
+    --estate-error-bg: #fff2f1;
+    --estate-error-ink: #9e231e;
+    background: var(--estate-page);
+    color: var(--estate-ink);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.dark .estate-login {
+    --estate-page: #101c26;
+    --estate-surface: #192835;
+    --estate-ink: #f1f5f8;
+    --estate-muted: #b9cad5;
+    --estate-border: #394c59;
+    --estate-focus: #99d5fb;
+    --estate-error-bg: #3f2529;
+    --estate-error-ink: #ffc0b9;
+}
+
+.estate-login__shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.estate-login__showcase {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: clamp(1.5rem, 4vh, 3rem);
+    padding: clamp(2rem, 5vw, 5.5rem);
+    background: radial-gradient(ellipse at 77% 77%, #3a5669, transparent 65%), var(--estate-slate);
+    color: var(--estate-on-slate);
+}
+
+.estate-login__brand {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+}
+
+.estate-login__brand img {
+    flex: none;
+    object-fit: contain;
+}
+
+.estate-login__brand strong,
+.estate-login__brand span {
+    display: block;
+}
+
+.estate-login__brand strong {
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+
+.estate-login__brand span,
+.estate-login__intro > p:last-child {
+    color: #d5e2eb;
+}
+
+.estate-login__brand span {
+    font-size: .875rem;
+}
+
+.estate-login__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .8125rem;
+    font-weight: 650;
+    letter-spacing: .045em;
+}
+
+.estate-login__eyebrow::before {
+    content: "";
+    flex: none;
+    width: 1.25rem;
+    height: .2rem;
+    border-radius: 1rem;
+    background: var(--estate-orange);
+}
+
+.estate-login__intro h2 {
+    max-width: 16ch;
+    margin: .7rem 0;
+    font-size: clamp(2rem, 3.65vw, 4rem);
+    font-weight: 650;
+    letter-spacing: -.04em;
+    line-height: 1.08;
+}
+
+.estate-login__intro > p:last-child {
+    max-width: 40ch;
+    line-height: 1.55;
+}
+
+.estate-login__scene {
+    width: min(100%, 42rem, 58vh);
+}
+
+.estate-login__art {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.estate-login__motion-control {
+    display: none;
+    align-items: center;
+    gap: .45rem;
+    margin: .25rem .875rem 0;
+    width: fit-content;
+    font-size: .75rem;
+    color: var(--estate-on-slate);
+    cursor: pointer;
+}
+
+.estate-login__motion-control input {
+    flex: none;
+    appearance: auto;
+    accent-color: var(--estate-orange);
+}
+
+.estate-login__motion-control input:focus-visible {
+    outline: 2px solid var(--estate-on-slate);
+    outline-offset: 3px;
+}
+
+.estate-login__main {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    padding: clamp(1rem, 4vw, 4rem);
+}
+
+.estate-login__card {
+    width: min(100%, 28rem);
+    padding: clamp(1.25rem, 3.2vw, 2.75rem);
+    border: 1px solid var(--estate-border);
+    border-radius: 1rem;
+    background: var(--estate-surface);
+    box-shadow: 0 16px 48px rgb(12 30 44 / .09), 0 2px 6px rgb(12 30 44 / .06);
+}
+
+.estate-login__heading {
+    margin-bottom: 1.5rem;
+}
+
+.estate-login__heading h1 {
+    margin: .45rem 0 .35rem;
+    font-size: 2.25rem;
+    font-weight: 650;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+
+.estate-login__heading p,
+.estate-login__password-help,
+.estate-login__register {
+    color: var(--estate-muted);
+}
+
+.estate-login__form-area,
+.estate-login__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.estate-login__form-area > :empty {
+    display: none;
+}
+
+.estate-login__password-help {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    margin-top: .4rem;
+    font-size: .875rem;
+}
+
+.estate-login__register {
+    text-align: center;
+    font-size: .875rem;
+}
+
+.estate-login__error {
+    padding: .65rem .8rem;
+    border: 1px solid currentColor;
+    border-radius: .45rem;
+    background: var(--estate-error-bg);
+    color: var(--estate-error-ink);
+    font-size: .875rem;
+}
+
+.estate-login .estate-login__field-error {
+    color: var(--estate-error-ink);
+    font-size: .875rem;
+}
+
+.estate-login .estate-login__submit {
+    --color-accent: var(--estate-orange);
+    --color-accent-foreground: var(--estate-on-orange);
+    min-height: 2.75rem;
+    font-weight: 650;
+}
+
+.estate-login .estate-login__form :focus-visible {
+    outline: 2px solid var(--estate-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 52rem) {
+    .estate-login__shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .estate-login__showcase {
+        grid-template-columns: min(28%, 8rem) minmax(0, 1fr) min(28%, 8rem);
+        align-items: center;
+        justify-items: center;
+        gap: 0;
+        padding: .75rem 1rem;
+    }
+
+    .estate-login__brand {
+        grid-column: 2;
+    }
+
+    .estate-login__brand img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .estate-login__intro {
+        display: none;
+    }
+
+    .estate-login__scene {
+        width: 100%;
+    }
+}
+
+@media (max-width: 35rem) {
+    .estate-login__showcase {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .estate-login__brand {
+        grid-column: 1;
+    }
+
+    .estate-login__scene {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .estate-login__motion-control {
+        display: inline-flex;
+    }
+
+    .estate-login__window-lights > g {
+        animation: estate-login-room-light 12s ease-in-out infinite;
+        animation-delay: calc(-12s + var(--estate-room-phase) * 2s);
+    }
+
+    .estate-login__scene:has(.estate-login__motion-control input:checked) .estate-login__window-lights > g {
+        animation-play-state: paused;
+    }
+
+    .estate-login__furniture {
+        animation: estate-login-furniture .85s .25s ease-out both;
+    }
+}
+
+@keyframes estate-login-room-light {
+    0%, 36%, 100% { opacity: 0; }
+    6%, 27% { opacity: 1; }
+}
+
+@keyframes estate-login-furniture {
+    from { opacity: .55; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
