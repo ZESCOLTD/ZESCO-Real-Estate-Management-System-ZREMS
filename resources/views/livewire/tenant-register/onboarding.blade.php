@@ -171,14 +171,18 @@
                     <fieldset @disabled(! $this->canEditApplicantDetails())><div class="row">
                         <div class="form-group col-md-6">
                             <label for="station-location">Station / location <span class="text-danger">*</span></label>
-                            <input id="station-location" list="tenant-stations" class="form-control" wire:model="form.station_location">
-                            <datalist id="tenant-stations">@foreach($stationOptions as $station)<option value="{{ $station }}">@endforeach</datalist>
+                            <select id="station-location" class="form-control" wire:model.live="form.station_location">
+                                <option value="">Select station / location</option>
+                                @foreach($stationOptions as $station)<option value="{{ $station }}">{{ $station }}</option>@endforeach
+                            </select>
                             @error('form.station_location')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         <div class="form-group col-md-6">
                             <label for="housing-category">Housing category <span class="text-danger">*</span></label>
-                            <input id="housing-category" list="tenant-categories" class="form-control" wire:model="form.category">
-                            <datalist id="tenant-categories">@foreach($categoryOptions as $category)<option value="{{ $category }}">@endforeach</datalist>
+                            <select id="housing-category" class="form-control" wire:model.live="form.category" @disabled(blank($form['station_location']))>
+                                <option value="">{{ blank($form['station_location']) ? 'Select a station first' : 'Select housing category' }}</option>
+                                @foreach($categoryOptions as $category)<option value="{{ $category }}">{{ $category }}</option>@endforeach
+                            </select>
                             @error('form.category')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         <div class="form-group col-md-6">
@@ -187,8 +191,18 @@
                             @error('form.location_code')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="unit-reference">Requested unit / house reference</label>
-                            <input id="unit-reference" type="text" class="form-control" wire:model="form.requested_unit_reference">
+                            <label for="unit-reference">Requested unit / house</label>
+                            <select id="unit-reference" class="form-control" wire:model="form.requested_unit_reference" aria-describedby="unit-reference-help" @disabled(blank($form['category']))>
+                                <option value="">{{ blank($form['category']) ? 'Select a housing category first' : 'Select unit / house' }}</option>
+                                @foreach($unitOptions as $unit)
+                                    <option value="{{ $unit['reference'] }}" @disabled($unit['dilapidated']) @if($unit['dilapidated']) class="text-muted" title="Asset is dilapidated" @endif>
+                                        {{ $unit['reference'] }}@if($unit['location']) · {{ $unit['location'] }}@endif @if($unit['bedrooms']) · {{ $unit['bedrooms'] }} {{ Str::plural('bedroom', $unit['bedrooms']) }}@endif{{ $unit['dilapidated'] ? ' (dilapidated)' : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @if(filled($form['category']))
+                                <small id="unit-reference-help" class="help-text d-block">{{ $unitOptions->where('dilapidated', false)->count() }} of {{ $unitOptions->count() }} units available. Dilapidated units are shown but cannot be selected.</small>
+                            @endif
                             @error('form.requested_unit_reference')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         <div class="form-group col-md-6">

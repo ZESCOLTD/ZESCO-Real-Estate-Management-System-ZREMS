@@ -7,8 +7,10 @@ use App\Models\TenantRegister as TenantRecord;
 use App\Services\PhrisEmployeeLookup;
 use App\Services\TenantHistoryRecorder;
 use App\Services\TenantOnboardingWorkflowService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -107,6 +109,13 @@ class Onboarding extends Component
 
     public function updatedForm(mixed $value, string $key): void
     {
+        if ($key === 'station_location') {
+            $this->form['category'] = '';
+            $this->form['requested_unit_reference'] = '';
+        } elseif ($key === 'category') {
+            $this->form['requested_unit_reference'] = '';
+        }
+
         if (in_array($key, ['man_no', 'tenant_type'], true)) {
             foreach ($this->phrisFilledFields as $field => $filledValue) {
                 if (($this->form[$field] ?? null) === $filledValue) {
@@ -235,9 +244,58 @@ class Onboarding extends Component
 
         return view('livewire.tenant-register.onboarding', [
             'application' => $application,
-            'stationOptions' => TenantRecord::query()->whereNotNull('station_location')->distinct()->orderBy('station_location')->pluck('station_location'),
-            'categoryOptions' => TenantRecord::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'stationOptions' => $this->currentStep === 3 ? $this->stationOptions() : collect(),
+            'categoryOptions' => $this->currentStep === 3 ? $this->categoryOptions() : collect(),
+            'unitOptions' => $this->currentStep === 3 ? $this->housingUnits() : collect(),
         ])->layout('layouts.master', ['title' => 'My Tenant Applications']);
+    }
+
+    private function stationOptions(): Collection
+    {
+        return TenantRecord::query()
+            ->whereNotNull('station_location')
+            ->distinct()
+            ->orderBy('station_location')
+            ->pluck('station_location');
+    }
+
+    private function categoryOptions(): Collection
+    {
+        if (blank($this->form['station_location'])) {
+            return collect();
+        }
+
+        return TenantRecord::query()
+            ->where('station_location', $this->form['station_location'])
+            ->whereNotNull('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+    }
+
+    private function housingUnits(): Collection
+    {
+        if (blank($this->form['station_location']) || blank($this->form['category'])) {
+            return collect();
+        }
+
+        // The same unit can appear in both the existing and external registers.
+        return TenantRecord::query()
+            ->where('station_location', $this->form['station_location'])
+            ->where('category', $this->form['category'])
+            ->whereNotNull('physical_address')
+            ->get(['location', 'physical_address', 'bedrooms', 'condition'])
+            ->groupBy(fn (TenantRecord $record) => trim((string) $record->physical_address))
+            ->map(fn (Collection $records, $reference) => [
+                'reference' => (string) $reference,
+                'location' => $records->pluck('location')->filter()->first(),
+                'bedrooms' => $records->pluck('bedrooms')->filter()->first(),
+                'dilapidated' => $records->contains(
+                    fn (TenantRecord $record) => strcasecmp(trim((string) $record->condition), 'Dilapidated') === 0
+                ),
+            ])
+            ->sortBy('reference', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
     }
 
     private function authorizeCurrentForm(): ?TenantOnboardingApplication
@@ -348,10 +406,17 @@ class Onboarding extends Component
                 'form.postal_address' => ['nullable', 'string', 'max:2000'],
             ],
             3 => [
-                'form.station_location' => ['required', 'string', 'max:255'],
-                'form.category' => ['required', 'string', 'max:255'],
+                'form.station_location' => ['required', 'string', 'max:255', Rule::in($this->stationOptions()->all())],
+                'form.category' => ['required', 'string', 'max:255', Rule::in($this->categoryOptions()->all())],
                 'form.location_code' => ['nullable', 'string', 'max:120'],
-                'form.requested_unit_reference' => ['nullable', 'string', 'max:255'],
+                'form.requested_unit_reference' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                    $unit = $this->housingUnits()->firstWhere('reference', $value);
+                    if ($unit === null) {
+                        $fail('Select a unit from the list.');
+                    } elseif ($unit['dilapidated']) {
+                        $fail('This unit is dilapidated and cannot be requested.');
+                    }
+                }],
                 'form.occupants_count' => ['nullable', 'integer', 'min:1', 'max:100'],
                 'form.requested_move_in_date' => ['nullable', 'date'],
             ],

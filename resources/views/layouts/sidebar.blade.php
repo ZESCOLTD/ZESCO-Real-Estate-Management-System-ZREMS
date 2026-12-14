@@ -61,6 +61,7 @@
                                         <i class="far fa-dot-circle nav-icon"></i><p>{{ $ui->label('Tenant onboarding') }}</p>
                                     </a>
                                 </li>
+                            @endcan
                             @can('tenant_register.verify')
                                 <li class="nav-item">
                                     <a href="{{ route('tenant-register.verification') }}" class="nav-link {{ request()->routeIs('tenant-register.verification') ? 'active' : '' }}">
@@ -294,7 +295,7 @@
                             </li>
                         </ul>
                     </li>
-                @endcan
+                @endcanany
                 @auth
                     <li class="nav-header">{{ __('Help') }}</li>
                     <li class="nav-item">

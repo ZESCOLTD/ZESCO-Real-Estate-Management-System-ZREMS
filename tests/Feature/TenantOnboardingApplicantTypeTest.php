@@ -42,6 +42,10 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             $table->id();
             $table->string('station_location')->nullable();
             $table->string('category')->nullable();
+            $table->string('location')->nullable();
+            $table->string('physical_address')->nullable();
+            $table->integer('bedrooms')->nullable();
+            $table->string('condition')->nullable();
             $table->softDeletes();
         });
         (require database_path('migrations/2026_10_28_090000_create_tenant_onboarding_applications_table.php'))->up();
@@ -243,5 +247,36 @@ class TenantOnboardingApplicantTypeTest extends TestCase
             ->assertSet('hasSavedEmployeeDetails', false)
             ->assertSeeHtml('wire:model="form.applicant_name" autocomplete="name" disabled')
             ->call('nextStep')->assertHasErrors(['form.tenant_type']);
+    }
+
+    public function test_housing_selection_cascades_and_blocks_dilapidated_units(): void
+    {
+        DB::table('tenant_registers')->insert([
+            ['station_location' => 'KNB', 'category' => 'MESS FLATS', 'location' => 'Low cost flat', 'physical_address' => '08 A', 'bedrooms' => 1, 'condition' => 'Dilapidated'],
+            ['station_location' => 'KNB', 'category' => 'MESS FLATS', 'location' => 'Low cost flat', 'physical_address' => '09 A', 'bedrooms' => 2, 'condition' => 'Good'],
+            ['station_location' => 'KNB', 'category' => 'HIGH COST', 'location' => 'High cost', 'physical_address' => 'H1', 'bedrooms' => 3, 'condition' => 'Fair'],
+            ['station_location' => 'Lusaka', 'category' => 'FLATS', 'location' => 'Flat', 'physical_address' => 'L1', 'bedrooms' => 2, 'condition' => 'Good'],
+        ]);
+
+        Livewire::test(Onboarding::class)
+            ->call('startNewTenant')
+            ->set('form.tenant_type', 'individual')
+            ->set('currentStep', 3)
+            ->set('form.station_location', 'KNB')
+            ->assertSee('MESS FLATS')
+            ->assertDontSeeHtml('>FLATS</option>')
+            ->set('form.category', 'MESS FLATS')
+            ->assertSeeHtml('title="Asset is dilapidated"')
+            ->assertSee('1 of 2 units available')
+            ->set('form.requested_unit_reference', '08 A')
+            ->call('nextStep')
+            ->assertHasErrors(['form.requested_unit_reference'])
+            ->set('form.requested_unit_reference', '09 A')
+            ->call('nextStep')
+            ->assertHasNoErrors()
+            ->assertSet('currentStep', 4)
+            ->set('form.station_location', 'Lusaka')
+            ->assertSet('form.category', '')
+            ->assertSet('form.requested_unit_reference', '');
     }
 }
