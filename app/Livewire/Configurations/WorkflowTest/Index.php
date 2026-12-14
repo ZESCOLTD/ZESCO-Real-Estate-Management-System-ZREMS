@@ -1,26 +1,41 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Livewire\Configurations\WorkflowTest;
 
 use App\Models\WorkflowDefinition;
 use App\Services\WorkflowDryRun;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
 
-class WorkflowTestController extends Controller
+class Index extends Component
 {
-    public function index(): Response
+    public $workflow_id = '';
+    public $man_no = '';
+
+    #[Locked]
+    public ?string $workflowName = null;
+
+    #[Locked]
+    public array $steps = [];
+
+    #[Locked]
+    public ?string $reference = null;
+
+    public function boot(): void
     {
-        return $this->page();
+        Gate::authorize('configuration.manage');
     }
 
-    public function run(Request $request, WorkflowDryRun $dryRun): Response
+    public function run(WorkflowDryRun $dryRun): void
     {
         abort_unless(Schema::hasTable('workflow_definition_roles'), 503, __('The workflow role configuration migration must be applied first.'));
-        $input = $request->validate([
+        $this->reset('workflowName', 'steps', 'reference');
+        $input = $this->validate([
             'workflow_id' => ['required', 'integer'],
             'man_no' => ['required', 'string', 'max:30', 'regex:/\A[a-z0-9-]+\z/i'],
         ], [], ['workflow_id' => __('workflow definition'), 'man_no' => __('applicant Man Number')]);
@@ -38,15 +53,17 @@ class WorkflowTestController extends Controller
             ])->all(),
         ]);
 
-        return $this->page(compact('workflow', 'steps', 'reference', 'manNumber'));
+        $this->man_no = $manNumber;
+        $this->workflowName = $workflow->name;
+        $this->steps = $steps->all();
+        $this->reference = $reference;
     }
 
-    private function page(array $result = []): Response
+    public function render(): View
     {
-        return response()->view('configurations.workflow-test', $result + [
+        return view('livewire.configurations.workflow-test.index', [
             'workflows' => WorkflowDefinition::query()->orderBy('name')->orderBy('id')->get(['id', 'name', 'module', 'is_active']),
-            'workflow' => null, 'manNumber' => '', 'steps' => collect(), 'reference' => null,
             'available' => Schema::hasTable('workflow_definition_roles'),
-        ])->header('Cache-Control', 'private, no-store');
+        ])->layout('layouts.master');
     }
 }

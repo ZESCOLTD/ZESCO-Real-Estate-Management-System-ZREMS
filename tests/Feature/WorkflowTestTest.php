@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Configurations\WorkflowTest\Index;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkflowDefinition;
@@ -8,6 +9,7 @@ use App\Services\WorkflowRoleLookup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Livewire\Livewire;
 
 test('workflow test lists candidates in order without creating live records and logs only outcomes', function () {
     Gate::define('configuration.manage', fn (User $user) => true);
@@ -44,18 +46,17 @@ test('workflow test lists candidates in order without creating live records and 
         $this->actingAs($applicant)
             ->get(route('configurations.workflow-test.index'))
             ->assertOk()
+            ->assertSeeLivewire(Index::class)
             ->assertSeeHtml('<p>Workflow test</p>');
 
-        $response = $this->post(route('configurations.workflow-test.run'), ['workflow_id' => $workflow->id, 'man_no' => 'test001'])
-            ->assertOk()
+        $component = Livewire::test(Index::class)->set('workflow_id', $workflow->id)->set('man_no', 'test001')->call('run')
             ->assertSeeTextInOrder(['Department review', 'PHRIS: CHIEF ACCOUNTANT', 'PHRIS Candidate', 'Other PHRIS Candidate',
                 'No active ZREMS account', 'Multiple PHRIS holders found; no approver selected.', 'Role review', 'Role Reviewer',
                 'Final review', 'Assigned Reviewer', 'Unsupported review', 'This approver type is not evaluated by the test.'])
             ->assertDontSeeText('Banned Reviewer')
             ->assertDontSeeText('Inactive review');
 
-        expect($response->headers->hasCacheControlDirective('no-store'))->toBeTrue();
-        expect(file_get_contents($file))->toContain($response->viewData('reference'), '"candidate_count":2')
+        expect(file_get_contents($file))->toContain($component->get('reference'), '"candidate_count":2')
             ->not->toContain('TEST001', 'PHRIS Candidate', 'Role Reviewer');
         $this->assertDatabaseCount('workflow_instances', 0);
         $this->assertDatabaseCount('workflow_actions', 0);
@@ -67,9 +68,11 @@ test('workflow test lists candidates in order without creating live records and 
 });
 
 test('workflow tests require configuration management access for listing and submission', function () {
+    Gate::define('configuration.manage', fn (User $user) => true);
+    $this->actingAs(User::factory()->create());
+    $component = Livewire::test(Index::class);
     Gate::before(fn (User $user, string $ability) => $ability === 'configuration.manage' ? false : null);
 
-    $this->actingAs(User::factory()->create())
-        ->get(route('configurations.workflow-test.index'))->assertForbidden();
-    $this->post(route('configurations.workflow-test.run'), ['workflow_id' => 1, 'man_no' => '12345'])->assertForbidden();
+    $this->get(route('configurations.workflow-test.index'))->assertForbidden();
+    $component->call('run')->assertForbidden();
 });

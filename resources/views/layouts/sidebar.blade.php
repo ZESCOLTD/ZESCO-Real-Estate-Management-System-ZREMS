@@ -117,6 +117,13 @@
                     </li>
                 @endcan
 
+                <li class="nav-item">
+                    <a href="{{ route('furniture-requests.create') }}" class="nav-link {{ request()->routeIs('furniture-requests.create') ? 'active' : '' }}"
+                       @if (request()->routeIs('furniture-requests.create')) aria-current="page" @endif>
+                        <i class="nav-icon fas fa-chair" aria-hidden="true"></i><p>{{ $ui->label('Furniture request') }}</p>
+                    </a>
+                </li>
+
                 @php $leasesOpen = request()->routeIs('lease_agreements.*'); @endphp
                 <li class="nav-item {{ $leasesOpen ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ $leasesOpen ? 'active' : '' }}">
@@ -228,13 +235,21 @@
                     </li>
                 @endauth
 
-                @canany(['configuration.view', 'configuration.manage', 'configuration_workflow_definitions.view'])
+                @canany(['configuration.view', 'configuration.manage', 'configuration_workflow_definitions.view', 'configuration_document_types.view'])
                     <li class="nav-item {{ request()->routeIs('configurations.*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ request()->routeIs('configurations.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cogs"></i>
                             <p>Configurations <i class="right fas fa-angle-left"></i></p>
                         </a>
                         <ul class="nav nav-treeview">
+                            @can('configuration_document_types.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('configurations.document-types.index') }}" class="nav-link {{ request()->routeIs('configurations.document-types.*') ? 'active' : '' }}"
+                                       @if (request()->routeIs('configurations.document-types.index')) aria-current="page" @endif>
+                                        <i class="far fa-dot-circle nav-icon"></i><p>{{ $ui->label('Document types') }}</p>
+                                    </a>
+                                </li>
+                            @endcan
                             @can('configuration.manage')
                                 <li class="nav-item">
                                     <a href="{{ route('configurations.workflow-test.index') }}" class="nav-link {{ request()->routeIs('configurations.workflow-test.*') ? 'active' : '' }}"

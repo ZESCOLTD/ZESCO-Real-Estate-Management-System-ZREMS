@@ -1,10 +1,12 @@
 <?php
 
+use App\Livewire\Configurations\WorkflowLookup\Index;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Livewire;
 
 beforeEach(function () {
     Gate::define('configuration.manage', fn (User $user) => true);
@@ -52,57 +54,36 @@ test('workflow lookup lists all eligible holders, configured roles and unfilled 
         ]);
     }
 
-    $this->get(route('configurations.workflow-lookup.index'))
+    $page = $this->get(route('configurations.workflow-lookup.index'))
         ->assertOk()
-        ->assertSee('assets-dashboard/js/workflow-lookup.js')
-        ->assertSeeHtml('data-lookup-loading hidden')
+        ->assertSeeLivewire(Index::class)
         ->assertSeeHtml('<p>Workflow lookup</p>')
         ->assertSeeHtml('aria-current="page">Workflow lookup</span>');
+    expect($page->headers->hasCacheControlDirective('no-store'))->toBeTrue();
 
-    $result = $this->post(route('configurations.workflow-lookup.search'), ['man_no' => 'a012'])
-        ->assertOk()
+    Livewire::test(Index::class)->set('man_no', 'a012')->call('search')
+        ->assertSet('manNumber', 'A012')
         ->assertSeeTextInOrder(['Test Employee', 'CHIEF ACCOUNTANT', 'Finance Holder One', 'Finance Holder Two', 'DIRECTOR', 'No active holder found', 'HEAD OF DEPARTMENT', 'Department Lead'])
         ->assertDontSeeText('Former Holder')
-        ->assertDontSeeText('Alternate Record');
-
-    expect($result->headers->hasCacheControlDirective('no-store'))->toBeTrue()
-        ->and(substr_count($result->getContent(), 'Finance Holder One'))->toBe(1);
-
-    $partial = $this->postJson(route('configurations.workflow-lookup.search'), ['man_no' => 'A012'])->assertOk();
-
-    expect($partial->json('html'))->toContain('Finance Holder One', 'Finance Holder Two')
-        ->not->toContain('workflow-lookup-form', 'main-sidebar')
-        ->and($partial->headers->hasCacheControlDirective('no-store'))->toBeTrue();
+        ->assertDontSeeText('Alternate Record')
+        ->call('clear')->assertSet('man_no', '')->assertDontSeeText('Finance Holder One');
 });
 
 test('workflow lookup distinguishes unknown employees and unavailable mappings', function () {
-    $this->post(route('configurations.workflow-lookup.search'), ['man_no' => '999'])
-        ->assertOk()
+    Livewire::test(Index::class)->set('man_no', '999')->call('search')
         ->assertSeeText('No active employee was found');
 
-    $this->post(route('configurations.workflow-lookup.search'), ['man_no' => 'A012'])
-        ->assertStatus(503)
+    Livewire::test(Index::class)->set('man_no', 'A012')->call('search')
         ->assertSeeText('Workflow role lookup is unavailable')
         ->assertDontSeeText('SQLSTATE');
-
-    expect($this->postJson(route('configurations.workflow-lookup.search'), ['man_no' => '999'])->assertOk()->json('html'))
-        ->toContain('No active employee was found');
-    expect($this->postJson(route('configurations.workflow-lookup.search'), ['man_no' => 'A012'])->assertStatus(503)->json('html'))
-        ->toContain('Workflow role lookup is unavailable')->not->toContain('SQLSTATE');
 });
 
 test('workflow lookup validates the man number and requires configuration management access', function () {
-    $this->from(route('configurations.workflow-lookup.index'))
-        ->post(route('configurations.workflow-lookup.search'), ['man_no' => ['invalid']])
-        ->assertSessionHasErrors('man_no');
-
-    $this->postJson(route('configurations.workflow-lookup.search'), ['man_no' => 'bad!'])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('man_no');
+    $component = Livewire::test(Index::class)->set('man_no', ['invalid'])->call('search')->assertHasErrors(['man_no' => 'string']);
+    $component->set('man_no', 'bad!')->call('search')->assertHasErrors(['man_no' => 'regex']);
 
     Gate::before(fn (User $user, string $ability) => $ability === 'configuration.manage' ? false : null);
 
     $this->get(route('configurations.workflow-lookup.index'))->assertForbidden();
-    $this->post(route('configurations.workflow-lookup.search'), ['man_no' => 'A012'])->assertForbidden();
-    $this->postJson(route('configurations.workflow-lookup.search'), ['man_no' => 'A012'])->assertForbidden();
+    $component->call('search')->assertForbidden();
 });

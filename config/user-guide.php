@@ -228,6 +228,22 @@ return [
             ],
         ],
     ],
+    'document-types' => [
+        'title' => 'Document types',
+        'icon' => 'fa-file-alt',
+        'ability' => 'configuration_document_types.view',
+        'articles' => [
+            [
+                'title' => 'Find an attachment document type',
+                'route' => 'configurations.document-types.index',
+                'summary' => 'Browse the active document types used for attachments.',
+                'steps' => [
+                    'Open Configurations > Document types.',
+                    'Search by name or description, then select Search. Select Clear search to see all active types.',
+                ],
+            ],
+        ],
+    ],
     'administration' => [
         'title' => 'Roles and permissions',
         'icon' => 'fa-user-shield',

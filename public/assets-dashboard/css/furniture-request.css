@@ -1,0 +1,238 @@
+.furniture-request {
+    max-width: 76rem;
+    margin-inline: auto;
+}
+
+.furniture-request .furniture-request__notice {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    padding: .875rem 1rem;
+    margin-bottom: 1.5rem;
+    background: var(--app-brand-accent-tint, #fff);
+    border: 1px solid var(--register-border);
+    border-inline-start: 4px solid var(--app-brand-accent);
+    border-radius: .5rem;
+}
+
+.furniture-request .furniture-request__notice p {
+    margin: .125rem 0 0;
+}
+
+.furniture-request h2 {
+    font-size: 1.25rem;
+    margin-bottom: .75rem;
+}
+
+.furniture-request h3,
+.furniture-request .furniture-request__processing legend {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: .75rem;
+}
+
+.furniture-request h4 {
+    margin: 1.25rem 0 .75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.furniture-request .furniture-request__section {
+    padding: clamp(.875rem, 3vw, 1.5rem);
+    margin-bottom: 1rem;
+}
+
+.furniture-request .furniture-request__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+
+.furniture-request .furniture-request__wide {
+    grid-column: 1 / -1;
+}
+
+.furniture-request label[for] {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: normal;
+}
+
+.furniture-request .furniture-request__table th {
+    font-weight: normal;
+}
+
+.furniture-request .furniture-request__hint {
+    color: var(--register-muted);
+}
+
+.furniture-request .furniture-request__budget-lookup {
+    margin-bottom: 1rem;
+}
+
+.furniture-request .furniture-request__budget-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .25rem;
+}
+
+.furniture-request .furniture-request__budget-controls .form-control {
+    flex: 0 1 24rem;
+}
+
+.furniture-request .furniture-request__table-scroll {
+    border: 1px solid var(--register-border);
+    border-radius: .5rem;
+}
+
+.furniture-request .furniture-request__quotation {
+    min-width: 0;
+    margin-bottom: 1.25rem;
+    padding: .875rem;
+    border: 1px solid var(--register-border);
+    border-radius: .5rem;
+    background: var(--app-brand-accent-tint, #ebebeb);
+}
+
+.furniture-request .furniture-request__quotation legend {
+    width: auto;
+    padding-inline: .35rem;
+    margin-bottom: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.furniture-request .furniture-request__quotation-remove:not([hidden]) {
+    display: block;
+    margin: 0 0 .75rem auto;
+}
+
+.furniture-request .furniture-request__table {
+    width: 100%;
+    min-width: 51rem;
+    background: #fff;
+}
+
+.furniture-request .furniture-request__table th,
+.furniture-request .furniture-request__table td {
+    padding: .625rem;
+    vertical-align: top;
+}
+
+.furniture-request .furniture-request__table thead,
+.furniture-request .furniture-request__table tfoot {
+    background: #f3f3f3;
+}
+
+.furniture-request .furniture-request__table tbody tr,
+.furniture-request .furniture-request__table tfoot tr {
+    border-top: 1px solid var(--register-border);
+}
+
+.furniture-request .furniture-request__table th[scope="col"]:not(:nth-child(2), :nth-child(3)) {
+    white-space: nowrap;
+}
+
+.furniture-request .furniture-request__column-type {
+    width: 23%;
+}
+
+.furniture-request .furniture-request__column-specification {
+    width: 31%;
+}
+
+.furniture-request .furniture-request__table textarea {
+    resize: vertical;
+}
+
+.furniture-request .furniture-request__quotation .select2-selection:focus-visible {
+    outline: 2px solid var(--app-brand-primary);
+    outline-offset: 2px;
+}
+
+.furniture-request .furniture-request__quotation .select2-selection[aria-invalid="true"] {
+    border-color: #dc3545;
+}
+
+.furniture-request .furniture-request__table tfoot,
+.furniture-request .furniture-request__table [data-furniture-price],
+.furniture-request .furniture-request__table [data-furniture-amount] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.furniture-request .furniture-request__table tfoot output {
+    font-weight: 600;
+}
+
+.furniture-request .furniture-request__table tfoot th,
+.furniture-request .furniture-request__table tfoot td {
+    vertical-align: middle;
+}
+
+.furniture-request .furniture-request__table .furniture-request__add-row {
+    text-align: left;
+}
+
+.furniture-request .furniture-request__table tbody th,
+.furniture-request .furniture-request__table tbody td:last-child {
+    text-align: center;
+}
+
+.furniture-request .furniture-request__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+
+.furniture-request .furniture-request__attachments {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--register-border);
+    border-radius: .5rem;
+    background: #fff;
+}
+
+.furniture-request .furniture-request__attachments h4 {
+    margin-top: 0;
+}
+
+.furniture-request .furniture-request__attachment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .75rem;
+    margin: .875rem 0;
+    padding-bottom: .875rem;
+    border-bottom: 1px solid var(--register-border);
+}
+
+.furniture-request .furniture-request__attachment > div:not(.furniture-request__attachment-actions) {
+    flex: 1 1 13rem;
+    min-width: 0;
+}
+
+.furniture-request .furniture-request__attachment-actions {
+    align-self: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-inline-start: auto;
+}
+
+.furniture-request .form-control-file {
+    min-width: 0;
+}
+
+.furniture-request .furniture-request__processing summary {
+    cursor: pointer;
+}
+
+.furniture-request .furniture-request__processing[open] summary,
+.furniture-request .furniture-request__processing .furniture-request__grid:not(:last-child) {
+    margin-bottom: 1rem;
+}

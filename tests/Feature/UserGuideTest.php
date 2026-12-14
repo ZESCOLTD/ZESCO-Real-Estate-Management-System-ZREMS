@@ -1,7 +1,9 @@
 <?php
 
+use App\Livewire\UserGuide\Index;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -16,6 +18,7 @@ test('the guide limits articles and walkthroughs to the permissions granted to t
 
     $this->get(route('user-guide.index'))
         ->assertOk()
+        ->assertSeeLivewire(Index::class)
         ->assertSee('aria-current="page">User guide</span>', false)
         ->assertSeeText('Find your way around ZREMS')
         ->assertSeeText('Search for an asset')
@@ -33,6 +36,10 @@ test('the guide limits articles and walkthroughs to the permissions granted to t
     $this->get(route('user-guide.index', ['q' => 'awaiting verification']))
         ->assertOk()
         ->assertSeeText('No articles found');
+
+    Livewire::test(Index::class)->set('topic', 'assets')->set('query', 'asset number')
+        ->assertSeeText('1 article')->call('clearFilters')
+        ->assertSet('query', '')->assertSet('topic', '');
 });
 
 test('walkthroughs link to live pages and render only on the matching step route', function () {

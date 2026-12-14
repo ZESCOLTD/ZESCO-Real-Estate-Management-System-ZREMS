@@ -1,27 +1,40 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Livewire\UserGuide;
 
 use App\Services\UserGuide;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 
-class UserGuideController extends Controller
+class Index extends Component
 {
-    public function __invoke(Request $request, UserGuide $guide): View
+    #[Url(as: 'q')]
+    public $query = '';
+
+    #[Url]
+    public $topic = '';
+
+    public function clearFilters(): void
     {
-        $topics = $guide->topics($request->user());
+        $this->reset('query', 'topic');
+    }
+
+    public function render(): View
+    {
+        $guide = app(UserGuide::class);
+        $topics = $guide->topics(auth()->user());
         $walkthroughs = $topics->whereNotNull('walkthrough')->map(fn (array $topic, string $key) => [
             ...$topic['walkthrough'],
             'url' => $guide->stepUrl($key, $topic['walkthrough']['steps'], 0),
         ]);
 
-        $input = $request->query('q');
+        $input = $this->query;
         $query = is_string($input) ? Str::substr(trim($input), 0, 120) : '';
         $words = preg_split('/\s+/', Str::lower($query), -1, PREG_SPLIT_NO_EMPTY);
         $topics = $topics->filter(fn (array $topic) => $topic['articles'] !== []);
-        $filter = $request->query('topic');
+        $filter = $this->topic;
         $selected = is_string($filter) && $topics->has($filter) ? $filter : '';
 
         $results = $topics
@@ -36,13 +49,12 @@ class UserGuideController extends Controller
             })
             ->filter(fn (array $topic) => $topic['articles'] !== []);
 
-        return view('user-guide.index', [
+        return view('livewire.user-guide.index', [
             'topics' => $topics->map(fn (array $topic) => $topic['title']),
             'walkthroughs' => $walkthroughs,
             'results' => $results,
             'resultCount' => $results->sum(fn (array $topic) => count($topic['articles'])),
-            'query' => $query,
-            'selected' => $selected,
-        ]);
+            'hasFilters' => $query !== '' || $selected !== '',
+        ])->layout('layouts.master');
     }
 }

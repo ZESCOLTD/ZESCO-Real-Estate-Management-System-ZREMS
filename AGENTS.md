@@ -40,3 +40,15 @@ For split views, see [Roles & Permissions](resources/views/livewire/configuratio
 Write new and refreshed English headings, breadcrumbs, navigation labels, tabs, buttons, and form labels in sentence case: `User management`, `Edit user`, `Sync PHRIS users`. Keep proper nouns and acronyms as written. Do not use CSS `text-transform` for interface copy.
 
 Pass fixed labels through `App\Support\UiTypography::label()` via Blade `@inject('ui', 'App\Support\UiTypography')` for server-rendered labels. Render records directly: the dashboard's shared display casing formats readable text in the browser without rewriting stored values. Mark exact display values (such as identifiers, codes, and capitalization examples) with `data-display-case-exact` where they are rendered. Do not feed presentation text into search, form submission, or export code; use the original data.
+
+## 7. Make form dropdowns searchable
+
+Follow the AOS searchable form dropdown pattern: use the dashboard's bundled Select2 with search enabled regardless of option count. Apply this to editable form dropdowns when adding or updating screens, not to navigation menus or read-only controls.
+
+- Preserve the native select as a fallback, accessible labels, keyboard navigation, required-field feedback, and original option values. Allow clearing only when the field is optional.
+- Use local filtering for small lists and permission-scoped, paginated server search for large datasets. Do not send the entire dataset to the browser.
+- Initialize controls added dynamically and destroy their enhancements when removed. Keep dropdown results visible outside scrollable tables and inside the focus boundary of a modal.
+
+## 8. Use Livewire for interactive dashboard pages
+
+Put interactive dashboard pages in feature-specific folders under `app/Livewire` and matching views under `resources/views/livewire`. Route directly to the page component and keep its existing permission checks on both page requests and component actions. Keep standalone JSON endpoints and other non-page HTTP handlers in `app/Http/Controllers`.

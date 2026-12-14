@@ -5,14 +5,12 @@
     <link href="{{ asset('assets-dashboard/css/user-guide.css') }}" rel="stylesheet">
 @endpush
 
-@component('layouts.master')
-    <x-slot name="title">{{ $ui->label('User guide') }}</x-slot>
-
     <main class="app-register user-guide">
+        <x-slot name="title">{{ $ui->label('User guide') }}</x-slot>
         <x-page-header
             :title="$ui->label('User guide')"
             description="Find step-by-step help and walkthroughs for the ZREMS features you can access."
-            :breadcrumbs="[['label' => 'Dashboard', 'href' => route('dashboard')]]"
+            :breadcrumbs="[['label' => $ui->label('Dashboard'), 'href' => route('dashboard')]]"
         />
 
         <section class="card app-register__surface" aria-labelledby="guide-articles-title">
@@ -20,25 +18,25 @@
                 <h2 id="guide-articles-title">{{ $ui->label('Help articles') }}</h2>
             </div>
             <div class="card-body">
-                <form class="user-guide__filters" method="get" action="{{ route('user-guide.index') }}"
+                <form class="user-guide__filters" wire:submit="$refresh"
                       role="search" aria-label="Search help articles">
                     <div>
                         <label for="guide-search">{{ $ui->label('Search articles') }}</label>
-                        <input class="form-control" id="guide-search" name="q" type="search" maxlength="120"
-                               value="{{ $query }}" placeholder="e.g. tenant verification">
+                        <input class="form-control" id="guide-search" wire:model="query" type="search" maxlength="120"
+                               placeholder="e.g. tenant verification">
                     </div>
                     <div>
-                        <label for="guide-topic">Topic</label>
-                        <select class="custom-select" id="guide-topic" name="topic">
+                        <label for="guide-topic">{{ $ui->label('Topic') }}</label>
+                        <x-searchable-livewire-select id="guide-topic" model="topic">
                             <option value="">{{ $ui->label('All topics') }}</option>
                             @foreach ($topics as $key => $label)
-                                <option value="{{ $key }}" @selected($selected === $key)>{{ $ui->label($label) }}</option>
+                                <option value="{{ $key }}">{{ $ui->label($label) }}</option>
                             @endforeach
-                        </select>
+                        </x-searchable-livewire-select>
                     </div>
-                    <button class="btn app-register__button app-register__button--primary" type="submit">Search</button>
-                    @if ($query !== '' || $selected !== '')
-                        <a class="btn app-register__button" href="{{ route('user-guide.index') }}">{{ $ui->label('Clear filters') }}</a>
+                    <button class="btn app-register__button app-register__button--primary" type="submit">{{ $ui->label('Search') }}</button>
+                    @if ($hasFilters)
+                        <button class="btn app-register__button" type="button" wire:click="clearFilters">{{ $ui->label('Clear filters') }}</button>
                     @endif
                 </form>
                 <p class="small text-muted mt-3 mb-0">
@@ -98,4 +96,3 @@
             </section>
         </div>
     </main>
-@endcomponent

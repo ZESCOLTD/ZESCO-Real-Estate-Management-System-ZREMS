@@ -13,6 +13,18 @@ After signing in, open **Help > User guide** in the sidebar. Search the articles
 
 Sentence case is the default. Users with `configuration.manage` can switch to title case, lowercase, or uppercase under **Configurations > Appearance**. The setting applies to dashboard labels and readable record text, including names, job titles, and descriptions. It changes presentation only: emails, identifiers, editable values, and exports retain their original values. Guest authentication screens do not depend on this setting.
 
+## Furniture requests
+
+The draft form has no requester sign-off fields. Requester sign-off belongs in the approval section once submission is implemented.
+
+Requesting user unit details are prefilled from the signed-in user's profile where available. The request date is read-only and shows today's date in the application's timezone. Building, room, and delivery address are entered manually.
+
+Each quotation has its own attachment list. Choose a searchable **Document type** and a file on each row, and use **Add attachment** at the far right of the last row to add more files. Types can repeat; at least one attachment per quotation must be a **Supplier quotation**. The options come from active entries in `document_types`, so apply the `preload_document_types` migration before using attachments on a new installation.
+
+The **Supplier’s quoted total (ZMW)** appears below the items subtotal and is calculated from the same line amounts. No separate tax or fee is added.
+
+Open **Furniture request** in the sidebar to complete Part I. Enter the full budget code and select **Look up budget** to show the matched code alongside its description, year and estimated request value from `BUDGETSYSTEM.BUDGET_TRANSACTION`. The code must match a single row, and its budget year must be the current or previous calendar year in the application's timezone. The estimated request value uses that row's `TOTAL`; missing values stay blank. In **Furniture requirements and quotations**, use **Add quotation** for each supplier quote and **Add row** at the left of the subtotal row for each item in that quote. Each quotation calculates its own subtotal and requires its own supplier quote file. For unlisted items, choose **Other (specify in details)** and name the item in **Detailed specifications**. This is a form preview: entries are not saved, files are not uploaded, and Part II is a read-only reference for Real Estate processing.
+
 ## Workflow lookup
 
 Open **Configurations > Workflow lookup** with configuration management access. Enter a Man Number to see the employee's configured PHRIS roles and active position holders. Results update in place without reloading the page. The lookup reads `ipa_phris_view`, `hierarchies`, and `roles_phcms` on the application's default Oracle connection; it does not modify PHRIS or assign approvers.
@@ -21,11 +33,19 @@ In **Configurations > Workflow definitions**, select **New workflow** or **Open 
 
 ## Workflow test
 
+The **Approval workflow** preview below the furniture request form uses the active `furniture_request` workflow and the signed-in applicant's Man Number. If multiple active definitions exist, configure one default. The preview lists all candidates, counts eligible alternatives when more than one candidate is found, and flags unresolved steps. It does not submit the request, assign approvers, or notify anyone.
+
 Under **Configurations > Workflow test**, select a definition and enter an applicant's Man Number to simulate its active steps in order. A saved PHRIS role takes precedence in the simulation; otherwise it checks ZREMS role membership or applicant-specific user assignments. Other approver types are shown as unsupported. Runs add a reference and per-step outcomes to `storage/logs/workflow-tests-YYYY-MM-DD.log`, with up to 14 daily files retained, without storing names or Man Numbers in the log. No workflow instances, actions, or notifications are created.
 
 ## Oracle migrations
 
+Run `php artisan db:seed --class=RealEstateOfficerSeeder` to create or resync the **Real Estate Officer** role from **Senior Real Estate Officer** without re-seeding other roles. This copies permissions only, not user assignments. The standard database seeder runs it after the workflow permission seeders.
+
 Run `php artisan migrate` to apply pending migrations. If an earlier run stopped with `ORA-00955` while creating an ID sequence for tenant onboarding applications or lease expiry notification logs, rerun with the updated migrations. They reuse the existing tables and repair missing ID generators without dropping data.
+
+The `preload_document_types` migration adds starter entries to the existing `document_types` table for furniture requests, procurement, property, leases, and general attachments. It leaves existing types unchanged, including archived types, and keeps the starter entries on rollback because documents may reference them.
+
+Users with `configuration_document_types.view` can browse and search the active catalog under **Configurations > Document types**.
 
 Apply the `create_app_settings_table` migration before serving the dashboard code that uses the appearance setting.
 

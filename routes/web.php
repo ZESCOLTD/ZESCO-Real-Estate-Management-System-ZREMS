@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\AppearanceController;
-use App\Http\Controllers\UserGuideController;
-use App\Http\Controllers\WorkflowLookupController;
-use App\Http\Controllers\WorkflowTestController;
+use App\Http\Controllers\FurnitureBudgetLookupController;
+use App\Http\Controllers\FurnitureRequestController;
+use App\Livewire\Configurations\DocumentTypes\Index as DocumentTypesIndex;
+use App\Livewire\Configurations\WorkflowLookup\Index as WorkflowLookupIndex;
+use App\Livewire\Configurations\WorkflowTest\Index as WorkflowTestIndex;
+use App\Livewire\UserGuide\Index as UserGuideIndex;
 use App\Http\Controllers\UtilsController;
 use App\Livewire\Acquisitions\Spms\SpmsDocumentShow;
 use App\Livewire\DashboardIndex;
@@ -65,7 +68,9 @@ Route::get('/', function () {
 })->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard');
-    Route::get('/user-guide', UserGuideController::class)->name('user-guide.index');
+    Route::get('/furniture-requests/create', [FurnitureRequestController::class, 'create'])->name('furniture-requests.create');
+    Route::get('/furniture-requests/budget-lookup', FurnitureBudgetLookupController::class)->name('furniture-requests.budget-lookup');
+    Route::get('/user-guide', UserGuideIndex::class)->name('user-guide.index');
     Route::get('/notifications', App\Livewire\Notifications\Index::class)->name('notifications.index');
     Route::get('/settings/notifications', NotificationPreferences::class)->name('settings.notifications');
 
@@ -309,19 +314,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/configurations/asset-register', InternalAssetRegisterConfigurations::class)
         ->middleware('can:configuration.manage')
         ->name('configurations.asset-register');
+    Route::get('/configurations/document-types', DocumentTypesIndex::class)
+        ->middleware('can:configuration_document_types.view')
+        ->name('configurations.document-types.index');
     Route::middleware('can:configuration.manage')->group(function () {
         Route::get('/configurations/appearance', [AppearanceController::class, 'edit'])
             ->name('configurations.appearance.edit');
         Route::patch('/configurations/appearance', [AppearanceController::class, 'update'])
             ->name('configurations.appearance.update');
-        Route::get('/configurations/workflow-lookup', [WorkflowLookupController::class, 'index'])
+        Route::get('/configurations/workflow-lookup', WorkflowLookupIndex::class)
+            ->middleware('cache.headers:private;no_store')
             ->name('configurations.workflow-lookup.index');
-        Route::post('/configurations/workflow-lookup', [WorkflowLookupController::class, 'search'])
-            ->name('configurations.workflow-lookup.search');
-        Route::get('/configurations/workflow-test', [WorkflowTestController::class, 'index'])
+        Route::get('/configurations/workflow-test', WorkflowTestIndex::class)
+            ->middleware('cache.headers:private;no_store')
             ->name('configurations.workflow-test.index');
-        Route::post('/configurations/workflow-test', [WorkflowTestController::class, 'run'])
-            ->name('configurations.workflow-test.run');
     });
 
     Route::get('/fms-assets-register/index', App\Livewire\FmsAssetsRegister\Index::class)->name('fms_assets_register.index');
