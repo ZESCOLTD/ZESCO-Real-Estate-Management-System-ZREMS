@@ -11,7 +11,7 @@ After signing in, open **Help > User guide** in the sidebar. Search the articles
 
 ## Interface capitalization
 
-Sentence case is the default for interface labels. Users with `configuration.manage` can switch to title case, lowercase, or uppercase under **Configurations > Appearance**. The setting is saved in the database for everyone. It currently applies to the sidebar and supported English labels on Users, Roles & permissions, and the User guide. Older screens keep their existing casing until their labels are migrated. Lowercase and uppercase affect the whole label, including acronyms in that label, but never change names, IDs, or other stored content.
+Sentence case is the default. Users with `configuration.manage` can switch to title case, lowercase, or uppercase under **Configurations > Appearance**. The setting applies to dashboard labels and readable record text, including names, job titles, and descriptions. It changes presentation only: emails, identifiers, editable values, and exports retain their original values. Guest authentication screens do not depend on this setting.
 
 ## Workflow lookup
 
@@ -31,7 +31,9 @@ Apply the `create_app_settings_table` migration before serving the dashboard cod
 
 ## Sign-in
 
-The login page uses its own ZESCO-branded layout and a local illustration of buildings and office furniture. Groups of windows light up in an overlapping loop that can be paused using **Pause window lights**. The illustration stays static when the browser requests reduced motion. Guest login labels use sentence case without querying the database-backed Appearance setting. Password reset, registration, and two-factor screens still use the shared auth layout.
+The login page uses its own ZESCO-branded layout and a local illustration of buildings and office furniture. Groups of windows light up in an overlapping loop that can be paused using **Pause window lights**. The illustration stays static when the browser requests reduced motion. Guest login labels use sentence case without querying the database-backed Appearance setting. Password reset and two-factor screens still use the shared auth layout.
+
+Public registration is disabled. After seeding application permissions, run `php artisan db:seed --class=SuperAdministratorSeeder` to bootstrap **Harold King Chomba (77124)** with the **Super Administrator** role and all current web permissions. In Active Directory mode, use the existing Windows password. In local mode, a new account requires a strong `ZREMS_BOOTSTRAP_ADMIN_PASSWORD` set through deployment secrets or the local `.env`; remove it after seeding. Refresh Laravel's configuration cache after changing that setting if configuration is cached. The seeder preserves an existing account's password and other role memberships. Add subsequent users through **User Management**.
 
 Man Number identifies an existing ZREMS user in both modes. Leave `WINDOWS_LOGIN_ENABLED` unset or set it to `false` to use local passwords. Set it to `true` to verify passwords against Active Directory. ZREMS uses the active employee's PHCMS work email to find the corresponding AD account; it does not create local accounts, change roles, or fall back to local passwords.
 

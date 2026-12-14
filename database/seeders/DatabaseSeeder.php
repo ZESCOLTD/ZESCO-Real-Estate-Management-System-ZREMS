@@ -22,7 +22,6 @@ class DatabaseSeeder extends Seeder
             AssetRegisterPermissionSeeder::class,
             TenantRegisterPermissionSeeder::class,
             TenantOnboardingWorkflowSeeder::class,
-            SuperAdministratorSeeder::class,
             RealEstateProjectProposalWorkflowSeeder::class,
         ]);
     }

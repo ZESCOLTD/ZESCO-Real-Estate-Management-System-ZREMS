@@ -71,15 +71,6 @@
                     {{ __('Log in') }}
                 </flux:button>
             </div>
-
-            @if (Route::has('register'))
-                <div class="estate-login__register">
-                    {{ __("Don't have an account?") }}
-                    <flux:link :href="route('register')" wire:navigate>
-                        {{ __('Register') }}
-                    </flux:link>
-                </div>
-            @endif
         </form>
     </div>
 </x-layouts::auth.login>

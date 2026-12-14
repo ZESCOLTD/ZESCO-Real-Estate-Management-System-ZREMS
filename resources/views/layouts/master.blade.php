@@ -60,6 +60,10 @@
             font-family: 'DM Sans', sans-serif !important;
         }
 
+        body[data-display-case] :not(:is(input, textarea, select, option, [contenteditable], [contenteditable] *,
+            [data-display-case-exact], [data-display-case-exact] *, .highcharts-container, .highcharts-container *)) {
+            text-transform: none !important;
+        }
 
 
         /* Keeping your custom chart and watermark styles */
@@ -190,6 +194,7 @@
     <link href="{{ asset('assets-dashboard/css/select2/select2-bootstrap4.min.css')}}" rel="stylesheet"/>
     <link href="{{ asset('assets-dashboard/css/page-header.css') }}" rel="stylesheet">
     <link href="{{ asset('assets-dashboard/css/app-sidebar.css') }}" rel="stylesheet">
+    <script type="module" src="{{ asset('assets-dashboard/js/display-case.js') }}"></script>
 
     @stack('custom-styles')
     @if ($guideStep)
@@ -199,7 +204,7 @@
     @endif
     @livewireStyles
 </head>
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed" data-display-case="{{ app(\App\Support\UiTypography::class)->mode() }}">
 <div class="wrapper">
 
     <div class="preloader flex-column justify-content-center align-items-center">

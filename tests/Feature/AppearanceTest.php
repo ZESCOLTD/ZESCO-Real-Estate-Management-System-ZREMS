@@ -9,6 +9,7 @@ test('appearance defaults to sentence case', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('configurations.appearance.edit'))
         ->assertOk()
+        ->assertSeeHtml('data-display-case="sentence"')
         ->assertSeeText('Interface capitalization')
         ->assertSeeText('Sentence case (User management)')
         ->assertSeeText('Title case (User Management)')
@@ -18,7 +19,7 @@ test('appearance defaults to sentence case', function () {
     $this->assertDatabaseHas('app_settings', ['setting_key' => 'ui_label_case', 'setting_value' => 'sentence']);
 });
 
-test('a manager can change the casing globally without changing record values', function () {
+test('a manager can select title case for dashboard displays without changing stored values', function () {
     Gate::define('configuration.manage', fn (User $user) => true);
     Gate::define('users.view', fn (User $user) => true);
     $manager = User::factory()->create();
@@ -33,6 +34,8 @@ test('a manager can change the casing globally without changing record values', 
     $this->actingAs($member)
         ->get(route('users.index'))
         ->assertOk()
+        ->assertSeeHtml('data-display-case="title"')
+        ->assertSee('assets-dashboard/js/display-case.js')
         ->assertSeeHtml('<h1>User Management</h1>')
         ->assertSeeHtml('<p>User Management</p>')
         ->assertSeeText('Sync PHRIS Users')
@@ -44,6 +47,8 @@ test('a manager can change the casing globally without changing record values', 
         ->assertSeeHtml('aria-current="page">Alex de Souza</span>')
         ->assertSeeHtml('>User Management</a>')
         ->assertSeeText('Back to Users');
+
+    $this->assertDatabaseHas('users', ['id' => $member->id, 'name' => 'Alex de Souza', 'job_title' => 'real estate SME']);
 
     $this->actingAs($manager)
         ->patch(route('configurations.appearance.update'), ['label_case' => 'sentence'])
@@ -65,7 +70,7 @@ test('appearance rejects unsupported modes', function () {
     $this->assertDatabaseHas('app_settings', ['setting_key' => 'ui_label_case', 'setting_value' => 'sentence']);
 });
 
-test('lowercase and uppercase apply to supported labels but not record values', function (string $mode, string $heading, string $sync, string $back) {
+test('lowercase and uppercase are passed to dashboard displays without rewriting records', function (string $mode, string $heading, string $sync, string $back) {
     Gate::define('configuration.manage', fn (User $user) => true);
     Gate::define('users.view', fn (User $user) => true);
     $manager = User::factory()->create();
@@ -80,6 +85,7 @@ test('lowercase and uppercase apply to supported labels but not record values', 
     $this->actingAs($member)
         ->get(route('users.index'))
         ->assertOk()
+        ->assertSeeHtml("data-display-case=\"{$mode}\"")
         ->assertSeeHtml("<h1>{$heading}</h1>")
         ->assertSeeHtml("<p>{$heading}</p>")
         ->assertSeeText($sync)

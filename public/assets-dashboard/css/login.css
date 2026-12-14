@@ -163,8 +163,7 @@
 }
 
 .estate-login__heading p,
-.estate-login__password-help,
-.estate-login__register {
+.estate-login__password-help {
     color: var(--estate-muted);
 }
 
@@ -185,11 +184,6 @@
     justify-content: space-between;
     gap: .25rem .75rem;
     margin-top: .4rem;
-    font-size: .875rem;
-}
-
-.estate-login__register {
-    text-align: center;
     font-size: .875rem;
 }
 

@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\UserGuideController;
 use App\Http\Controllers\WorkflowLookupController;
@@ -58,34 +57,12 @@ use App\Models\WorkflowInstance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Validation\ValidationException;
-use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 })->name('home');
-// Fortify registration route
-Route::post('/register', [RegisteredUserController::class, 'store'])
-    ->name('register');
-
-// AJAX verification for ZESCO employees
-Route::post('/register/verify', function (Request $request, CreateNewUser $creator) {
-    try {
-        $userData = $creator->verifyZesco($request->only('man_no', 'email'));
-
-        return response()->json([
-            'success' => true,
-            'user' => $userData,
-        ]);
-    } catch (ValidationException $e) {
-        return response()->json([
-            'success' => false,
-            'message' => $e->errors()['man_no'][0] ?? 'Verification failed',
-        ]);
-    }
-})->name('register.verify');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard');
     Route::get('/user-guide', UserGuideController::class)->name('user-guide.index');

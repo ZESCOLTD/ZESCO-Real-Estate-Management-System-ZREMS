@@ -104,8 +104,8 @@
                 'fields' => [
                     ['label' => 'Station / location', 'value' => $application->station_location],
                     ['label' => 'Housing category', 'value' => $application->category],
-                    ['label' => 'Location code', 'value' => $application->location_code],
-                    ['label' => 'Requested unit', 'value' => $application->requested_unit_reference],
+                    ['label' => 'Location code', 'value' => $application->location_code, 'exact' => true],
+                    ['label' => 'Requested unit', 'value' => $application->requested_unit_reference, 'exact' => true],
                     ['label' => 'Occupants', 'value' => $application->occupants_count],
                     ['label' => 'Requested move-in date', 'value' => $application->requested_move_in_date],
                 ],
@@ -146,7 +146,7 @@
                             @foreach($group['fields'] as $field)
                                 <div class="ta-field">
                                     <span class="ta-field-label">{{ $field['label'] }}</span>
-                                    <span class="ta-field-value">{{ $field['value'] !== null && $field['value'] !== '' ? $field['value'] : '—' }}</span>
+                                    <span class="ta-field-value" @if ($field['exact'] ?? false) data-display-case-exact @endif>{{ $field['value'] !== null && $field['value'] !== '' ? $field['value'] : '—' }}</span>
                                 </div>
                             @endforeach
                         </div>

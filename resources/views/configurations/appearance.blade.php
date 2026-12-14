@@ -10,7 +10,7 @@
     <div class="app-register">
         <x-page-header
             :title="$ui->label('Appearance')"
-            :description="__('Choose how headings, navigation items, and other supported interface labels are capitalized.')"
+            :description="__('Choose how labels and record text appear across the dashboard.')"
             :breadcrumbs="[['label' => $ui->label('Dashboard'), 'href' => route('dashboard')]]"
         />
 
@@ -25,7 +25,7 @@
 
                 <fieldset aria-describedby="appearance-label-case-help @error('label_case') appearance-label-case-error @enderror">
                     <legend id="appearance-label-case" class="h5">{{ $ui->label('Interface capitalization') }}</legend>
-                    <p id="appearance-label-case-help" class="text-muted">{{ __('This applies to supported interface labels for all users. Record values, including names, keep their original casing.') }}</p>
+                    <p id="appearance-label-case-help" class="text-muted">{{ __('This changes how text such as names, job titles, and descriptions is displayed for all users. Stored values, edit fields, identifiers, and exports are not changed.') }}</p>
 
                     @foreach ([
                         'sentence' => ['Sentence case', 'User management'],
@@ -38,7 +38,7 @@
                                    id="label-case-{{ $value }}" name="label_case" value="{{ $value }}"
                                    @checked(old('label_case', $mode) === $value) required>
                             <label class="custom-control-label" for="label-case-{{ $value }}">
-                                {{ __($label) }} <span class="text-muted">({{ __($example) }})</span>
+                                {{ __($label) }} <span class="text-muted" data-display-case-exact>({{ __($example) }})</span>
                             </label>
                         </div>
                     @endforeach

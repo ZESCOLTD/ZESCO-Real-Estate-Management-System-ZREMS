@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use App\Services\Auth\WindowsAuthenticationService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -14,6 +16,7 @@ test('login screen can be rendered', function () {
         ->assertSee('Buildings')
         ->assertSee('Office furniture')
         ->assertSee('name="man_no"', false)
+        ->assertSee('name="remember"', false)
         ->assertSee('autocomplete="current-password"', false)
         ->assertSee('data-test="login-button"', false);
 });
@@ -63,6 +66,54 @@ test('Windows login verifies the password with Active Directory and keeps the ex
 
     $this->assertAuthenticatedAs($user);
     expect($user->fresh()->getAuthPassword())->toBe($localPassword);
+});
+
+test('remember me restores authentication using only the persistent cookie', function (bool $windowsLogin) {
+    config(['windows-login.enabled' => $windowsLogin]);
+    $user = User::factory()->create(['man_no' => 'M006', 'remember_token' => null]);
+
+    $directory = $this->mock(WindowsAuthenticationService::class);
+    if ($windowsLogin) {
+        $directory->shouldReceive('verifyPassword')->once()->andReturnTrue();
+    } else {
+        $directory->shouldNotReceive('verifyPassword');
+    }
+
+    Route::middleware(['web', 'auth'])->get('/test/remember-me', fn () => [
+        'user_id' => Auth::id(),
+        'remembered' => Auth::viaRemember(),
+    ]);
+
+    $cookieName = Auth::guard('web')->getRecallerName();
+    $response = $this->post(route('login.store'), [
+        'man_no' => $user->man_no,
+        'password' => 'password',
+        'remember' => 'on',
+    ])->assertRedirect(route('dashboard', absolute: false))
+        ->assertCookieNotExpired($cookieName);
+
+    $cookie = $response->getCookie($cookieName, false);
+    expect($cookie->getExpiresTime())->toBeGreaterThan(time())
+        ->and($user->fresh()->getRememberToken())->not->toBeEmpty();
+
+    $this->flushSession();
+    Auth::forgetGuards();
+
+    $this->withUnencryptedCookie($cookieName, $cookie->getValue())
+        ->get('/test/remember-me')
+        ->assertExactJson(['user_id' => $user->getKey(), 'remembered' => true]);
+})->with([false, true]);
+
+test('signing in without remember me does not issue a persistent login cookie', function () {
+    $user = User::factory()->create(['man_no' => 'M007', 'remember_token' => null]);
+
+    $this->post(route('login.store'), [
+        'man_no' => $user->man_no,
+        'password' => 'password',
+    ])->assertRedirect(route('dashboard', absolute: false))
+        ->assertCookieMissing(Auth::guard('web')->getRecallerName());
+
+    expect($user->fresh()->getRawOriginal('remember_token'))->toBeNull();
 });
 
 test('Windows login does not fall back to a valid local password', function () {

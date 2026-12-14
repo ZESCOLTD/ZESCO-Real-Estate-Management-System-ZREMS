@@ -1,27 +1,14 @@
 <?php
 
-use Laravel\Fortify\Features;
-
-beforeEach(function () {
-    $this->skipUnlessFortifyFeature(Features::registration());
+test('the login page does not offer public registration', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee("Don't have an account?")
+        ->assertDontSee('/register');
 });
 
-test('registration screen can be rendered', function () {
-    $response = $this->get(route('register'));
-
-    $response->assertOk();
-});
-
-test('new users can register', function () {
-    $response = $this->post(route('register'), [
-        'name' => 'John Doe',
-        'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
-
-    $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('login', absolute: false));
-
-    $this->assertAuthenticated();
+test('public registration and employee verification endpoints are unavailable', function () {
+    $this->get('/register')->assertNotFound();
+    $this->post('/register')->assertNotFound();
+    $this->postJson('/register/verify')->assertNotFound();
 });

@@ -143,8 +143,9 @@ return [
     |
     */
 
+    'bootstrap_admin_password' => env('ZREMS_BOOTSTRAP_ADMIN_PASSWORD'),
+
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

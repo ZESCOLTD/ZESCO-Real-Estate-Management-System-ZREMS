@@ -149,15 +149,15 @@
 
                                     <div>
                                         <div class="app-register__name">{{ $user->name }}</div>
-                                        <small class="text-muted">{{ $user->man_no ?? '—' }}</small>
+                                        <small class="text-muted" data-display-case-exact>{{ $user->man_no ?? '—' }}</small>
                                     </div>
 
                                 </div>
                             </td>
 
                             <td>
-                                <div>{{ $user->email }}</div>
-                                <small class="text-muted">{{ $user->mobile_no }}</small>
+                                <div data-display-case-exact>{{ $user->email }}</div>
+                                <small class="text-muted" data-display-case-exact>{{ $user->mobile_no }}</small>
                             </td>
 
                             <td>{{ $user->job_title }}</td>

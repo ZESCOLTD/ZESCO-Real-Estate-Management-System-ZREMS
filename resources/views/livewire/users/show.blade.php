@@ -74,7 +74,7 @@
             @if ($user->job_title || $user->directorate)
                 <div>{{ collect([$user->job_title, $user->directorate])->filter()->join(' · ') }}</div>
             @endif
-            <div class="text-muted">{{ $user->email ?: 'No email on record' }}</div>
+            <div class="text-muted" @if ($user->email) data-display-case-exact @endif>{{ $user->email ?: 'No email on record' }}</div>
             <div class="user-details__badges">
                 <span class="app-register__status @if ($user->is_banned) app-register__status--banned @endif">{{ $status }}</span>
                 <span class="small text-muted">{{ $presence }}</span>
@@ -162,7 +162,7 @@
                         @foreach ($fields as $field => $value)
                             <div>
                                 <dt>{{ $ui->label($field) }}</dt>
-                                <dd>{{ filled($value) ? $value : 'Not recorded' }}</dd>
+                                <dd @if (filled($value) && in_array($field, ['Email', 'Man number', 'Phone', 'Last seen', 'Account created'], true)) data-display-case-exact @endif>{{ filled($value) ? $value : 'Not recorded' }}</dd>
                             </div>
                         @endforeach
                     </dl>
