@@ -11,10 +11,10 @@ return new class extends Migration
         if (! Schema::hasTable('lease_tenant_workflows')) {
             Schema::create('lease_tenant_workflows', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('lease_agreement_id')->constrained()->restrictOnDelete();
+                $table->foreignId('lease_agreement_id')->constrained();
                 $table->string('department_name');
                 $table->string('status', 48)->default('department_confirmation');
-                $table->foreignId('initiated_by')->constrained('users')->restrictOnDelete();
+                $table->foreignId('initiated_by')->constrained('users');
                 $table->timestamp('completed_at')->nullable();
                 $table->timestamps();
 
@@ -26,8 +26,7 @@ return new class extends Migration
             Schema::create('lease_tenant_workflow_events', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('lease_tenant_workflow_id')
-                    ->constrained('lease_tenant_workflows')
-                    ->restrictOnDelete();
+                    ->constrained('lease_tenant_workflows');
                 $table->string('action', 64);
                 $table->string('from_status', 48)->nullable();
                 $table->string('to_status', 48);

@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
+use App\Services\Auth\WindowsAuthenticationService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,21 +12,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
-use Laravel\Fortify\Contracts\RegisterResponse;
-use App\Actions\Fortify\CustomRegisterResponse;
+use SensitiveParameter;
 
 class FortifyServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-
-    public function register()
-    {
-        $this->app->singleton(RegisterResponse::class, CustomRegisterResponse::class);
-    }
-
-
     /**
      * Bootstrap any application services.
      */
@@ -45,19 +34,41 @@ class FortifyServiceProvider extends ServiceProvider
                 'password' => ['required', 'string'],
             ]);
 
+            // Fortify checks credentials again after the two-factor stage.
+            $verified = $request->attributes->get('zrems.windows-login.verified-user');
+            if ($verified instanceof User) {
+                return $verified;
+            }
+
             // Convert to uppercase
             $manNo = Str::upper($request->man_no);
 
             $user = User::where('man_no', $manNo)->first();
 
-            if ($user && Hash::check($request->password, $user->password)) {
-                return $user;
+            if (! $user || ! $this->verifyPassword($user, $request->input('password'))) {
+                return null;
             }
 
-            return null;
+            if (config('windows-login.enabled')) {
+                $request->attributes->set('zrems.windows-login.verified-user', $user);
+            }
+
+            return $user;
         });
 
+        if (config('windows-login.enabled')) {
+            Fortify::confirmPasswordsUsing(fn (User $user, #[SensitiveParameter] string $password): bool =>
+                $this->verifyPassword($user, $password));
+        }
+
         $this->configureRateLimiting();
+    }
+
+    private function verifyPassword(User $user, #[SensitiveParameter] string $password): bool
+    {
+        return config('windows-login.enabled')
+            ? $this->app->make(WindowsAuthenticationService::class)->verifyPassword($user, $password)
+            : Hash::check($password, $user->getAuthPassword());
     }
 
     /**
@@ -66,7 +77,6 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
     }
 
     /**
@@ -78,7 +88,6 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::verifyEmailView(fn () => view('pages::auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('pages::auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));
-        Fortify::registerView(fn () => view('pages::auth.register'));
         Fortify::resetPasswordView(fn () => view('pages::auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('pages::auth.forgot-password'));
     }

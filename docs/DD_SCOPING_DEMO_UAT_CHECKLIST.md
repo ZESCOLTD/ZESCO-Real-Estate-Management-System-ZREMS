@@ -1,5 +1,7 @@
 # DD Scoping Demo UAT Checklist
 
+> Historical checklist: service scoping and Services Setup routes are not available in ZREMS.
+
 ## Scope
 Validate end-to-end demo path:
 PM -> Services scoping -> HOD assignment/approval -> PM consolidation -> DD approvals.

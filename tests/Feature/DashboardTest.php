@@ -12,5 +12,10 @@ test('authenticated users can visit the dashboard', function () {
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSeeText('My Notifications')
+        ->assertSeeText('My Preferences')
+        ->assertDontSeeText('Email Audit Log');
+
+    $this->get('/admin/email-log')->assertNotFound();
 });

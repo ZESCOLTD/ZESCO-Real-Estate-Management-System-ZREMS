@@ -1,8 +1,10 @@
+@inject('ui', 'App\Support\UiTypography')
+
 <div class="container py-4">
 
     {{-- Header --}}
     <div class="mb-4">
-        <h4 class="fw-semibold mb-1">Create User</h4>
+        <h4 class="fw-semibold mb-1">{{ $ui->label('Create user') }}</h4>
         <small class="text-muted">Add a new system user</small>
     </div>
 
@@ -10,12 +12,12 @@
 
         {{-- PERSONAL INFO --}}
         <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-light fw-semibold">Personal Information</div>
+            <div class="card-header bg-light fw-semibold">{{ $ui->label('Personal information') }}</div>
 
             <div class="card-body row g-3">
 
                 <div class="col-md-6">
-                    <label class="form-label">Full Name</label>
+                    <label class="form-label">{{ $ui->label('Full name') }}</label>
                     <input type="text" class="form-control" wire:model="name">
                 </div>
 
@@ -25,7 +27,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Mobile Number</label>
+                    <label class="form-label">{{ $ui->label('Mobile number') }}</label>
                     <input type="text" class="form-control" wire:model="mobile_no">
                 </div>
 
@@ -35,7 +37,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Date of Birth</label>
+                    <label class="form-label">{{ $ui->label('Date of birth') }}</label>
                     <input type="date" class="form-control" wire:model="dob">
                 </div>
 
@@ -53,12 +55,12 @@
 
         {{-- WORK INFO --}}
         <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-light fw-semibold">Work Information</div>
+            <div class="card-header bg-light fw-semibold">{{ $ui->label('Work information') }}</div>
 
             <div class="card-body row g-3">
 
                 <div class="col-md-6">
-                    <label class="form-label">Man No</label>
+                    <label class="form-label">{{ $ui->label('Man number') }}</label>
                     <input type="text" class="form-control" wire:model="man_no">
                 </div>
 
@@ -92,14 +94,14 @@
 
         {{-- SYSTEM INFO --}}
         <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-light fw-semibold">System Access</div>
+            <div class="card-header bg-light fw-semibold">{{ $ui->label('System access') }}</div>
 
             <div class="card-body row g-3">
 
                 <div class="col-md-6">
                     <label class="form-label">Role</label>
                     <select class="form-select" wire:model="role_id">
-                        <option value="">Select Role</option>
+                        <option value="">{{ $ui->label('Select role') }}</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->id }}">{{ $role->name }}</option>
                         @endforeach
@@ -117,7 +119,7 @@
         {{-- ACTIONS --}}
         <div class="d-flex justify-content-end gap-2">
             <a href="{{ route('users.index') }}" class="btn btn-light">Cancel</a>
-            <button class="btn btn-primary px-4">Create User</button>
+            <button class="btn btn-primary px-4">{{ $ui->label('Create user') }}</button>
         </div>
 
     </form>

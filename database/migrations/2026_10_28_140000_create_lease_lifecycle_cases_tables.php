@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('lease_lifecycle_cases', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lease_agreement_id')->constrained()->restrictOnDelete();
+            $table->foreignId('lease_agreement_id')->constrained();
             $table->string('case_type', 24);
             $table->string('status', 24)->default('draft');
             $table->text('reason')->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->date('proposed_effective_date')->nullable();
             $table->date('notice_date')->nullable();
             $table->json('details')->nullable();
-            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->foreignId('created_by')->constrained('users');
             $table->timestamp('submitted_at')->nullable();
             $table->timestamps();
 
@@ -30,8 +30,7 @@ return new class extends Migration
         Schema::create('lease_lifecycle_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('lease_lifecycle_case_id')
-                ->constrained('lease_lifecycle_cases')
-                ->restrictOnDelete();
+                ->constrained('lease_lifecycle_cases');
             $table->string('action', 48);
             $table->string('from_status', 24)->nullable();
             $table->string('to_status', 24);

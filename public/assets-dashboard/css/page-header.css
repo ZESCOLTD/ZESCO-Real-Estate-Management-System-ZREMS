@@ -1,0 +1,78 @@
+.app-page-header {
+    color: #242424;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    margin-bottom: 1.5rem;
+}
+
+.app-page-header__trail {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .875rem;
+    list-style: none;
+    margin: 0 0 .75rem;
+    padding: 0;
+    row-gap: .25rem;
+}
+
+.app-page-header__trail li {
+    align-items: center;
+    display: flex;
+}
+
+.app-page-header__trail li + li::before {
+    border: solid #616161;
+    border-width: 1px 1px 0 0;
+    content: "";
+    height: .35rem;
+    margin: 0 .75rem 0 .5rem;
+    transform: rotate(45deg);
+    width: .35rem;
+}
+
+.app-page-header__trail a {
+    color: var(--app-brand-primary);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.app-page-header__trail a:hover {
+    text-decoration-thickness: 2px;
+}
+
+.app-page-header__trail a:focus-visible {
+    outline: 2px solid var(--app-brand-primary);
+    outline-offset: 2px;
+}
+
+.app-page-header__trail [aria-current="page"] {
+    font-weight: 600;
+}
+
+.app-page-header__row,
+.app-page-header__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.app-page-header__row {
+    align-items: flex-end;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.app-page-header h1 {
+    color: var(--app-brand-primary);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.app-page-header p {
+    color: #616161;
+    font-size: .9375rem;
+    margin: .375rem 0 0;
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\OracleMigrationIds;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -10,7 +11,11 @@ return new class extends Migration
     {
         if (! Schema::hasTable('tenant_onboarding_applications')) {
             Schema::create('tenant_onboarding_applications', function (Blueprint $table) {
-                $table->id();
+                if (Schema::getConnection()->getDriverName() === 'oracle') {
+                    $table->unsignedBigInteger('id')->primary();
+                } else {
+                    $table->id();
+                }
                 $table->string('reference_no')->nullable()->unique();
                 $table->string('tenant_type')->nullable()->index();
                 $table->string('applicant_name')->nullable()->index();
@@ -38,6 +43,8 @@ return new class extends Migration
                 $table->softDeletes();
             });
         }
+
+        OracleMigrationIds::ensure('tenant_onboarding_applications', 'tenant_onboard_app_id_seq', 'tenant_onboard_app_id_trg');
 
         if (! Schema::hasTable('tenant_onboarding_documents')) {
             Schema::create('tenant_onboarding_documents', function (Blueprint $table) {
@@ -76,5 +83,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('tenant_onboarding_documents');
         Schema::dropIfExists('tenant_onboarding_applications');
+        OracleMigrationIds::dropSequence('tenant_onboard_app_id_seq');
     }
 };

@@ -24,7 +24,7 @@ return new class extends Migration
                 $table->date('proposed_end_date')->nullable();
                 $table->decimal('proposed_monthly_rent', 18, 2)->nullable();
                 $table->text('proposal_notes')->nullable();
-                $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+                $table->foreignId('created_by')->constrained('users');
                 $table->timestamp('submitted_at')->nullable();
                 $table->timestamps();
 
@@ -55,8 +55,7 @@ return new class extends Migration
         Schema::table('lease_landlord_application_events', function (Blueprint $table) {
             $table->foreign('lease_landlord_application_id', 'lease_landlord_app_event_app_fk')
                 ->references('id')
-                ->on('lease_landlord_applications')
-                ->restrictOnDelete();
+                ->on('lease_landlord_applications');
         });
     }
 

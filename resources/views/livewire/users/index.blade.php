@@ -1,137 +1,61 @@
-<div>
+@inject('ui', 'App\Support\UiTypography')
 
-    <x-slot name="title">User Management</x-slot>
-{{--    <x-slot name="pageHeader">User Registry</x-slot>--}}
+<div class="app-register">
+    <x-slot name="title">{{ $ui->label('User management') }}</x-slot>
+    @push('custom-styles')
+        <link href="{{ asset('assets-dashboard/css/app-register.css') }}" rel="stylesheet">
+    @endpush
 
-    <div class="container-fluidr">
+    <x-page-header
+        :title="$ui->label('User management')"
+        description="Manage user access and synchronize staff records from PHRIS."
+        :breadcrumbs="[['label' => 'Dashboard', 'href' => route('dashboard')]]"
+    >
+        <x-slot name="actions">
+            <button type="button" class="btn app-register__button"
+                    wire:click="startFullSync" wire:loading.attr="disabled" wire:target="startFullSync">
+                <span wire:loading.remove wire:target="startFullSync">
+                    <i class="fas fa-sync-alt mr-1" aria-hidden="true"></i> {{ $ui->label('Sync PHRIS users') }}
+                </span>
+                <span wire:loading wire:target="startFullSync">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Starting...
+                </span>
+            </button>
 
-        {{-- HEADER ACTIONS --}}
+            <button type="button" class="btn app-register__button app-register__button--primary"
+                    data-toggle="modal" data-target="#userModal">
+                <i class="fas fa-plus mr-1" aria-hidden="true"></i> {{ $ui->label('New user') }}
+            </button>
+        </x-slot>
+    </x-page-header>
 
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-
-                <div>
-                    <h3 class="font-weight-bold mb-1">
-                        User Management
-                    </h3>
-                    <p class="text-muted mb-0">
-                       Manage User Access
-                    </p>
-                </div>
-
-{{--                <div class="d-flex gap-2 flex-wrap">--}}
-
-                    {{-- GLOBAL SYNC --}}
-                    <button class="btn btn-info mr-2"
-                            wire:click="startFullSync"
-                            wire:loading.attr="disabled">
-
-        <span wire:loading.remove wire:target="startFullSync">
-            <i class="fas fa-sync-alt mr-1"></i>
-            Sync PHRIS Users
-        </span>
-
-                        <span wire:loading wire:target="startFullSync">
-            <span class="spinner-border spinner-border-sm"></span>
-            Starting...
-        </span>
-
-                    </button>
-
-                    {{-- NEW USER --}}
-                    <button class="btn text-white bg-warning"
-                            data-toggle="modal"
-                            data-target="#userModal">
-
-                        <i class="fas fa-plus mr-1"></i> New User
-
-                    </button>
-
-                </div>
-
-
-
-        {{-- KPI CARDS (LIGHT REGISTRY STYLE) --}}
-        <div class="row mb-4">
-
-            <div class="col-md-3 mb-3">
-                <div class="card elevation-2 border-0">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-
-                        <div>
-                            <small class="text-muted text-uppercase">Total Users</small>
-                            <h3 class="mb-0 font-weight-bold">{{ $totalUsers }}</h3>
-                            <small class="text-success">+{{ $newUsersThisMonth }} this month</small>
-                        </div>
-
-                        <i class="fas fa-users text-primary" style="font-size:2rem;"></i>
-
-                    </div>
-                </div>
+    <dl class="app-register__metrics">
+        @foreach ([
+            ['Total users', $totalUsers, "+{$newUsersThisMonth} this month", 'fa-users'],
+            ['Active users', $activeUsers, "{$activePercentage}%", 'fa-user-check'],
+            ['Admins', $adminUsers, 'Privileged', 'fa-user-shield'],
+            ['Banned', $bannedUsers, 'Restricted', 'fa-user-lock'],
+        ] as [$label, $value, $detail, $icon])
+            <div class="app-register__metric">
+                <dt>{{ $ui->label($label) }} <i class="fas {{ $icon }} app-register__metric-icon" aria-hidden="true"></i></dt>
+                <dd>{{ $value }} <small>{{ $detail }}</small></dd>
             </div>
+        @endforeach
+    </dl>
 
-            <div class="col-md-3 mb-3">
-                <div class="card elevation-2 border-0">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-
-                        <div>
-                            <small class="text-muted text-uppercase">Active Users</small>
-                            <h3 class="mb-0 text-success font-weight-bold">{{ $activeUsers }}</h3>
-                            <small class="text-muted">{{ $activePercentage }}%</small>
-                        </div>
-
-                        <i class="fas fa-user-check text-success" style="font-size:2rem;"></i>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <div class="card elevation-2 border-0">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-
-                        <div>
-                            <small class="text-muted text-uppercase">Admins</small>
-                            <h3 class="mb-0 font-weight-bold" style="color:{{config('theme.color_accent')}};">
-                                {{ $adminUsers }}
-                            </h3>
-                            <small class="text-muted">Privileged</small>
-                        </div>
-
-                        <i class="fas fa-user-shield text-warning" style="font-size:2rem;"></i>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <div class="card elevation-2 border-0">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-
-                        <div>
-                            <small class="text-muted text-uppercase">Banned</small>
-                            <h3 class="mb-0 text-danger font-weight-bold">{{ $bannedUsers }}</h3>
-                            <small class="text-muted">Restricted</small>
-                        </div>
-
-                        <i class="fas fa-user-lock text-danger" style="font-size:2rem;"></i>
-
-                    </div>
-                </div>
-            </div>
-
-        </div>
+    <div>
         @if($syncRunning)
 
             <div wire:poll.2s="refreshSyncProgress"
-                 class="card border-0 elevation-1 mb-3">
+                 class="card app-register__surface mb-3">
 
                 <div class="card-body">
 
                     <div class="d-flex justify-content-between mb-2">
 
                         <strong>
-                            <i class="fas fa-sync-alt fa-spin text-info"></i>
-                            Synchronizing Users From PHRIS
+                            <i class="fas fa-sync-alt fa-spin mr-1" aria-hidden="true"></i>
+                            {{ __('Synchronizing users from PHRIS') }}
                         </strong>
 
                         <span>
@@ -142,8 +66,10 @@
 
                     <div class="progress" style="height: 20px;">
 
-                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                        <div class="progress-bar app-register__progress"
                              role="progressbar"
+                             aria-label="Synchronizing users from PHRIS"
+                             aria-valuenow="{{ $syncPercentage }}" aria-valuemin="0" aria-valuemax="100"
                              style="width: {{ $syncPercentage }}%">
 
                             {{ $syncPercentage }}%
@@ -157,60 +83,46 @@
             </div>
 
         @endif
-        {{-- TABLE CARD (FMS STYLE) --}}
-        <div class="card elevation-2">
+        <section class="card app-register__surface" aria-labelledby="users-register-title">
+            <div class="card-header app-register__toolbar">
+                <h2 id="users-register-title">{{ $ui->label('Users register') }}</h2>
 
-            {{-- LIGHT HEADER (NO DARK BAR) --}}
-            <div class="card-header bg-white border-0">
-
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
-
-                    <h5 class="mb-0">
-                        <i class="fas fa-list mr-2 text-primary"></i> Users Register
-                    </h5>
-
-                    <div class="d-flex gap-2 flex-wrap">
-
-                        <input type="text"
-                               class="form-control form-control-sm"
-                               placeholder="Search users..."
-                               style="width:220px;"
+                <div class="app-register__filters">
+                    <label class="app-register__search mb-0">
+                        <span class="sr-only">Search users</span>
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input id="users-search" type="search" class="form-control" placeholder="Search users..."
                                wire:model.live.debounce.300ms="search">
+                    </label>
 
-                        <select class="form-control form-control-sm"
-                                style="width:150px;"
-                                wire:model.live="statusFilter">
-                            <option value="">All Status</option>
+                    <label class="mb-0">
+                        <span class="sr-only">Filter by status</span>
+                        <select class="custom-select" wire:model.live="statusFilter">
+                            <option value="">{{ $ui->label('All statuses') }}</option>
                             <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="inactive">Banned</option>
                         </select>
+                    </label>
 
-                    </div>
-
+                    <span wire:loading wire:target="search, statusFilter" role="status">
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        <span class="sr-only">Updating users</span>
+                    </span>
                 </div>
-
             </div>
 
-            <div class="table-responsive position-relative">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 app-register__table" aria-labelledby="users-register-title">
 
-                {{-- LOADER --}}
-                <div wire:loading wire:target="search"
-                     style="position:absolute; top:10px; right:15px;">
-                    <span class="spinner-border spinner-border-sm text-primary"></span>
-                </div>
-
-                <table class="table table-hover mb-0">
-
-                    <thead style="background:#f4f6f9;">
+                    <thead>
                     <tr>
-                        <th>#</th>
-                        <th>User</th>
-                        <th>Contact</th>
-                        <th>Job</th>
-                        <th>Directorate</th>
-                        <th>Status</th>
-{{--                        <th>Activity</th>--}}
-                        <th class="text-center">Actions</th>
+                        <th scope="col">#</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Job</th>
+                        <th scope="col">Directorate</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-center">Actions</th>
                     </tr>
                     </thead>
 
@@ -218,13 +130,7 @@
 
                     @forelse($users as $index => $user)
 
-                        @php
-                            $lastSeen = $user->last_activity
-                                ? \Carbon\Carbon::createFromTimestamp($user->last_activity)
-                                : null;
-                        @endphp
-
-                        <tr>
+                        <tr wire:key="user-{{ $user->id }}">
 
                             <td>{{ $users->firstItem() + $index }}</td>
 
@@ -234,26 +140,24 @@
 
                                     @if($user->avatar)
                                         <img src="{{ asset('storage/'.$user->avatar) }}"
-                                             class="rounded-circle mr-2"
-                                             style="width:40px;height:40px;">
+                                             class="app-register__avatar mr-2" alt="">
                                     @else
-                                        <div class="rounded-circle d-flex align-items-center justify-content-center mr-2"
-                                             style="width:40px;height:40px;background:#e9ecef;">
+                                        <div class="app-register__avatar mr-2" aria-hidden="true">
                                             {{ strtoupper(substr($user->name,0,2)) }}
                                         </div>
                                     @endif
 
                                     <div>
-                                        <div class="font-weight-bold">{{ $user->name }}</div>
-                                        <small class="text-muted">{{ $user->man_no ?? '—' }}</small>
+                                        <div class="app-register__name">{{ $user->name }}</div>
+                                        <small class="text-muted" data-display-case-exact>{{ $user->man_no ?? '—' }}</small>
                                     </div>
 
                                 </div>
                             </td>
 
                             <td>
-                                <div>{{ $user->email }}</div>
-                                <small class="text-muted">{{ $user->mobile_no }}</small>
+                                <div data-display-case-exact>{{ $user->email }}</div>
+                                <small class="text-muted" data-display-case-exact>{{ $user->mobile_no }}</small>
                             </td>
 
                             <td>{{ $user->job_title }}</td>
@@ -261,54 +165,43 @@
                             <td>{{ $user->directorate }}</td>
 
                             <td>
-                                <span class="badge px-3 py-2
-                                    {{ $user->is_banned ? 'badge-danger' : 'badge-success' }}">
+                                <span class="app-register__status {{ $user->is_banned ? 'app-register__status--banned' : '' }}">
                                     {{ $user->is_banned ? 'Banned' : 'Active' }}
                                 </span>
                             </td>
-
-{{--                            <td>--}}
-{{--                                @if($lastSeen)--}}
-{{--                                    <small class="font-weight-bold">--}}
-{{--                                        {{ $lastSeen->diffForHumans() }}--}}
-{{--                                    </small>--}}
-{{--                                @else--}}
-{{--                                    <span class="text-muted">Never</span>--}}
-{{--                                @endif--}}
-{{--                            </td>--}}
 
                             <td class="text-center">
 
                                 <div class="dropdown">
 
-                                    <button class="btn btn-outline-warning dropdown-toggle"
-                                            data-toggle="dropdown">
-                                        Action
+                                    <button type="button" class="btn btn-sm app-register__button dropdown-toggle"
+                                            aria-label="Actions for {{ $user->name }}" aria-expanded="false"
+                                            data-toggle="dropdown" data-boundary="viewport">
+                                        Actions
                                     </button>
 
                                     <div class="dropdown-menu dropdown-menu-right">
 
                                         <a class="dropdown-item" href="{{ route('users.show',$user->id) }}">
-                                            View
+                                            <i class="far fa-eye" aria-hidden="true"></i> View
                                         </a>
 
                                         <a class="dropdown-item" href="{{ route('users.edit',$user->id) }}">
-                                            Edit
+                                            <i class="fas fa-pencil-alt" aria-hidden="true"></i> Edit
                                         </a>
 
-                                        <button class="dropdown-item"
+                                        <button type="button" class="dropdown-item"
                                                 wire:click="syncSingleUser({{ $user->id }})">
 
-{{--                                            <i class="fas fa-sync-alt text-info mr-2"></i>--}}
-                                            Sync From PHRIS
+                                            <i class="fas fa-sync-alt" aria-hidden="true"></i> {{ $ui->label('Sync from PHRIS') }}
 
                                         </button>
 
                                         <div class="dropdown-divider"></div>
 
-                                        <button class="dropdown-item text-danger"
+                                        <button type="button" class="dropdown-item text-danger"
                                                 onclick="confirmDelete({{ $user->id }})">
-                                            Delete
+                                            <i class="far fa-trash-alt" aria-hidden="true"></i> Delete
                                         </button>
 
                                     </div>
@@ -322,8 +215,9 @@
                     @empty
 
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
-                                No users found
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fas fa-users d-block mb-2" aria-hidden="true"></i>
+                                No users found{{ $search || $statusFilter ? ' for the current filters.' : '.' }}
                             </td>
                         </tr>
 
@@ -335,26 +229,36 @@
 
             </div>
 
-            <div class="card-footer bg-white">
-                {{ $users->links() }}
+            <div class="card-footer app-register__footer">
+                <small class="text-muted">
+                    @if ($users->count())
+                        Showing {{ $users->firstItem() }}&ndash;{{ $users->lastItem() }} of {{ $users->total() }} users
+                    @else
+                        {{ $users->total() }} users
+                    @endif
+                </small>
+
+                @if ($users->hasPages())
+                    {{ $users->links() }}
+                @endif
             </div>
 
-        </div>
+        </section>
 
     </div>
     <!-- USER CREATE MODAL -->
-    <div wire:ignore.self class="modal fade" id="userModal" tabindex="-1" role="dialog">
+    <div wire:ignore.self class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="user-modal-title">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content border-0">
 
                 {{-- HEADER --}}
                 <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-user-plus text-primary mr-2"></i>
-                        Add New User
+                    <h5 class="modal-title" id="user-modal-title">
+                        <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                        {{ $ui->label('Add new user') }}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal">
-                        <span>&times;</span>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
 
@@ -378,15 +282,15 @@
 
                         {{-- MAN NUMBER --}}
                         <div class="col-md-6 mb-3">
-                            <label>Man Number</label>
+                            <label>{{ $ui->label('Man number') }}</label>
                             <div class="input-group">
                                 <input type="text"
                                        class="form-control"
                                        wire:model.defer="modal_man_no"
-                                       placeholder="Enter Man Number">
+                                       placeholder="Enter man number">
 
                                 <div class="input-group-append">
-                                    <button class="btn btn-primary"
+                                    <button type="button" class="btn app-register__button"
                                             wire:click="fetchUserFromPhcms"
                                             wire:loading.attr="disabled">
 
@@ -414,7 +318,7 @@
 
                         {{-- NAME --}}
                         <div class="col-md-6 mb-3">
-                            <label>Full Name</label>
+                            <label>{{ $ui->label('Full name') }}</label>
                             <input type="text"
                                    class="form-control"
                                    wire:model.defer="modal_name"
@@ -423,7 +327,7 @@
 
                         {{-- JOB TITLE --}}
                         <div class="col-md-6 mb-3">
-                            <label>Job Title</label>
+                            <label>{{ $ui->label('Job title') }}</label>
                             <input type="text"
                                    class="form-control"
                                    wire:model.defer="modal_job_title"
@@ -464,19 +368,18 @@
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-light"
+                            class="btn app-register__button"
                             data-dismiss="modal">
                         Cancel
                     </button>
 
                     <button type="button"
-                            class="btn text-white"
-                            style="background: {{config('theme.color_accent')}}"
+                            class="btn app-register__button app-register__button--primary"
                             wire:click="saveFromModal"
                             wire:loading.attr="disabled">
 
                     <span wire:loading.remove wire:target="saveFromModal">
-                        <i class="fas fa-save mr-1"></i> Save User
+                        <i class="fas fa-save mr-1"></i> {{ $ui->label('Save user') }}
                     </span>
 
                         <span wire:loading wire:target="saveFromModal">

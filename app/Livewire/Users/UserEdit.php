@@ -25,7 +25,7 @@ class UserEdit extends Component
         // Populate Standard Fields
         $this->name = $user->name;
         $this->email = $user->email;
-        $this->role_id = $user->roles()->first()?->id;
+        $this->role_id = $user->roles()->orderBy('roles.id')->first()?->id;
         $this->mobile_no = $user->mobile_no;
         $this->man_no = $user->man_no;
 
@@ -79,7 +79,12 @@ class UserEdit extends Component
 
         $this->user->update($data);
         if (filled($this->role_id)) {
-            $this->user->syncRoles([(int) $this->role_id]);
+            $existingRoles = $this->user->roles()->orderBy('roles.id')->pluck('roles.id');
+            $roleId = (int) $this->role_id;
+
+            if ((int) $existingRoles->first() !== $roleId) {
+                $this->user->syncRoles($existingRoles->skip(1)->prepend($roleId)->unique()->values()->all());
+            }
         }
 
         session()->flash('success', 'User updated successfully.');
