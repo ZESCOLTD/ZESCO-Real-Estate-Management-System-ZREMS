@@ -9,11 +9,15 @@ class VwBudgetCodesCombined extends Model
 {
     use HasFactory;
 
+    public const VIEW = 'BUDGETSYSTEM1.VW_BUDGET_CODES_COMBINED';
+
     protected $connection = 'budgets_connection';
-    protected $table = 'VW_BUDGET_CODES_COMBINED';
+
+    protected $table = self::VIEW;
 
     public $timestamps = false;
+
     protected $primaryKey = null;
+
     public $incrementing = false;
 }
-

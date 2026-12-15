@@ -55,13 +55,15 @@
                      data-required="{{ __('Look up the budget code before checking the form.') }}"
                      data-loading="{{ __('Looking up budget code…') }}"
                      data-loaded="{{ __('Budget details filled in.') }}"
-                     data-no-year="{{ __('Budget details filled in. The budget year is not recorded.') }}"
+                     data-choose="{{ __('Multiple budgets match this code. Select one row to fill in the budget details.') }}"
+                     data-row-label="{{ __('Select budget row :number') }}"
+                     data-no-id="{{ __('No budget ID') }}"
                      data-error="{{ __('Budget lookup failed. Please try again.') }}">
                     <label for="furniture-budget-code">{{ $ui->label('Budget code') }} <span aria-hidden="true">*</span></label>
                     <div class="furniture-request__budget-controls">
                         <input type="text" class="form-control" id="furniture-budget-code" maxlength="100"
                                autocomplete="off" spellcheck="false" required
-                               aria-describedby="furniture-budget-hint furniture-budget-feedback">
+                               aria-describedby="furniture-budget-feedback">
                         <button class="btn app-register__button" type="button" data-budget-button disabled>
                             <i class="fas fa-search mr-1" aria-hidden="true"></i>{{ $ui->label('Look up budget') }}
                         </button>
@@ -69,6 +71,25 @@
 {{--                    <small class="furniture-request__hint"--}}
 {{--                           id="furniture-budget-hint">{{ __('Enter the full code for the current or previous budget year. The estimated request value uses the total from the budget system.') }}</small>--}}
                     <div id="furniture-budget-feedback" role="status"></div>
+                    <div class="table-responsive furniture-request__table-scroll mt-2" data-budget-matches hidden
+                         role="region" aria-labelledby="furniture-budget-matches-title" tabindex="0">
+                        <table class="table table-hover mb-0 app-register__table">
+                            <caption class="sr-only" id="furniture-budget-matches-title">{{ $ui->label('Matching budget records') }}</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ $ui->label('Select') }}</th>
+                                    <th scope="col">{{ $ui->label('Budget code') }}</th>
+                                    <th scope="col">{{ $ui->label('Budget year') }}</th>
+                                    <th scope="col">{{ $ui->label('Budget ID') }}</th>
+                                    <th scope="col">{{ $ui->label('Account code') }}</th>
+                                    <th scope="col">{{ $ui->label('Budget description') }}</th>
+                                    <th scope="col">{{ $ui->label('Source') }}</th>
+                                    <th scope="col">{{ $ui->label('Total (ZMW)') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                 </div>
                 @include('furniture-requests.fields', ['fields' => [
                     'budget-description' => ['Budget description (if available)', 'text', false, true],

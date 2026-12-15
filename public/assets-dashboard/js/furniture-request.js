@@ -250,6 +250,8 @@ function setupBudgetLookup() {
     const code = lookup.querySelector('#furniture-budget-code');
     const button = lookup.querySelector('[data-budget-button]');
     const status = lookup.querySelector('#furniture-budget-feedback');
+    const matches = lookup.querySelector('[data-budget-matches]');
+    const matchesBody = matches.querySelector('tbody');
     const description = form.querySelector('#furniture-budget-description');
     const matchedCode = form.querySelector('#furniture-matched-budget-code');
     const year = form.querySelector('#furniture-budget-year');
@@ -261,8 +263,52 @@ function setupBudgetLookup() {
         matchedCode.value = '';
         year.value = '';
         estimatedValue.value = '';
+        matches.hidden = true;
+        matchesBody.replaceChildren();
         status.textContent = '';
         code.setCustomValidity(code.value.trim() ? lookup.dataset.required : '');
+    }
+
+    function applyBudget(budget) {
+        description.value = budget.budget_description ?? '';
+        matchedCode.value = budget.budget_code;
+        year.value = budget.budget_year;
+        estimatedValue.value = budget.budget_total ?? '';
+        code.setCustomValidity('');
+        status.textContent = lookup.dataset.loaded;
+    }
+
+    function showMatches(budgets) {
+        budgets.forEach((budget, index) => {
+            const row = matchesBody.insertRow();
+            const selectCell = row.insertCell();
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'furniture-budget-match';
+            radio.disabled = budget.budget_id === null;
+            radio.setAttribute('aria-label', lookup.dataset.rowLabel.replace(':number', index + 1));
+            radio.addEventListener('change', () => applyBudget(budget));
+            selectCell.append(radio);
+
+            for (const [value, exact] of [
+                [budget.budget_code, true],
+                [budget.budget_year, true],
+                [budget.budget_id ?? lookup.dataset.noId, budget.budget_id !== null],
+                [budget.account_code, true],
+                [budget.budget_description, false],
+                [budget.source, true],
+                [budget.budget_total, true],
+            ]) {
+                const cell = row.insertCell();
+                if (exact) cell.setAttribute('data-display-case-exact', '');
+                cell.textContent = value ?? '';
+            }
+        });
+
+        matches.hidden = false;
+        const message = budgets.some(budget => budget.budget_id !== null) ? lookup.dataset.choose : lookup.dataset.noId;
+        code.setCustomValidity(message);
+        status.textContent = message;
     }
 
     code.addEventListener('input', () => {
@@ -294,18 +340,17 @@ function setupBudgetLookup() {
 
             if (activeRequest !== request) return;
             if (!response.ok) {
-                status.textContent = [404, 409, 422, 503].includes(response.status)
+                status.textContent = [404, 422, 503].includes(response.status)
                     ? result.message || lookup.dataset.error
                     : lookup.dataset.error;
                 return;
             }
 
-            description.value = result.budget_description ?? '';
-            matchedCode.value = result.budget_code;
-            year.value = result.budget_year ?? '';
-            estimatedValue.value = result.budget_total ?? '';
-            code.setCustomValidity('');
-            status.textContent = year.value ? lookup.dataset.loaded : lookup.dataset.noYear;
+            if (Array.isArray(result.matches)) {
+                showMatches(result.matches);
+            } else {
+                applyBudget(result);
+            }
         } catch {
             if (activeRequest === request) status.textContent = lookup.dataset.error;
         } finally {
