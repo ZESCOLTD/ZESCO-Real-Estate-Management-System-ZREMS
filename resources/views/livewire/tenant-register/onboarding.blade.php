@@ -95,6 +95,17 @@
                                 <option value="organization">Organization</option>
                                 <option value="individual">Individual</option>
                             </select>
+                            @php
+                                $tenantTypeNote = match ($form['tenant_type']) {
+                                    'zesco_employee' => 'Use this when the tenant is a current ZESCO employee.',
+                                    'organization' => 'Use this when a company or institution is paying the rent on behalf of the occupant.',
+                                    'individual' => 'Use this when the tenant pays their own rent directly.',
+                                    default => null,
+                                };
+                            @endphp
+                            @if($tenantTypeNote)
+                                <small id="onboarding-type-note" class="d-block text-danger mt-1" role="note"><i class="fas fa-info-circle mr-1" aria-hidden="true"></i>{{ $tenantTypeNote }}</small>
+                            @endif
                             @error('form.tenant_type')<small class="text-danger">{{ $message }}</small>@enderror
                         </div>
                         <div class="form-group col-md-8">
